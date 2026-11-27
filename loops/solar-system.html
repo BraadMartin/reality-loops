@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar System — Reality Loops</title>
+  <meta name="description" content="Watch our entire Solar System race through the Milky Way at 828,000 km/h—planets orbiting a moving Sun in sweeping 3D helical corkscrews alongside the Asteroid Belt.">
+  <link rel="stylesheet" href="space/space-ui.css?v=2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="markers-layer"></div>
+
+  <!-- Top Floating HUD -->
+  <header class="hud-top">
+    <div class="hud-top-left">
+      <a class="back-home-link" href="../index.html" title="Back to Reality Loops Catalog">&larr; Loops</a>
+      <div class="brand-card">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">Solar System</div>
+          <div class="brand-sub">Helical Galactic Motion &bull; 230 km/s Through the Milky Way</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="loop-switcher" aria-label="Space Reality Loops">
+      <a class="loop-pill active" href="solar-system.html">Solar System</a>
+      <a class="loop-pill" href="planets.html">Planets</a>
+      <a class="loop-pill" href="moons.html">Moons</a>
+    </nav>
+  </header>
+
+  <!-- Cosmic Speed Telemetry Pill -->
+  <aside class="cosmic-telemetry" aria-label="Galactic Velocity Telemetry">
+    <div class="telemetry-row">
+      <span class="telemetry-k">GALACTIC ORBIT SPEED</span>
+      <span class="telemetry-v" style="color:#fbbf24;">230 km/s (828,000 km/h)</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="telemetry-k">ECLIPTIC / GALACTIC TILT</span>
+      <span class="telemetry-v" id="tel-tilt">60.2°</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="telemetry-k">COSMIC (CMB) VELOCITY</span>
+      <span class="telemetry-v" style="color:#a78bfa;">~600 km/s</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="telemetry-k">SIMULATED ELAPSED TIME</span>
+      <span class="telemetry-v" id="tel-time">0.0 Earth yrs</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="telemetry-k">DISTANCE TRAVELED</span>
+      <span class="telemetry-v" id="tel-dist" style="color:#2dd4bf;">0.00B km</span>
+    </div>
+  </aside>
+
+  <!-- Right Planet & Helical Path Info Sidebar -->
+  <aside class="info-panel" id="info-panel" aria-label="Selected Body Telemetry">
+    <div class="info-header">
+      <div>
+        <div class="info-kicker" id="sb-kicker">GALACTIC HELIX MODEL</div>
+        <h2 class="info-title" id="sb-title">The Moving Solar System</h2>
+        <div class="info-subtitle" id="sb-sub">Never passing through the same point twice</div>
+      </div>
+      <button class="hud-btn" id="btn-toggle-info" title="Collapse Info Panel">&times;</button>
+    </div>
+
+    <div class="info-body" id="sb-body">
+      <div class="metrics-grid" id="sb-metrics">
+        <div class="metric-box">
+          <div class="metric-label">Sun Speed</div>
+          <div class="metric-val">230 km/s</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Galactic Year</div>
+          <div class="metric-val">~230 Million yrs</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Ecliptic Tilt</div>
+          <div class="metric-val">60.2° to Plane</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Asteroid Belt</div>
+          <div class="metric-val">2.2 – 3.2 AU</div>
+        </div>
+      </div>
+
+      <div class="section-heading">Why It Forms a Helix</div>
+      <p class="prose" id="sb-summary">
+        Textbooks draw the Solar System as a flat, stationary bullseye. In reality, our Sun hurtles around the Milky Way’s center at 230 km/s (828,000 km/h), dragging all 8 planets, the Asteroid Belt, and moons along sweeping 3D corkscrews through interstellar space.
+      </p>
+
+      <div class="section-heading">Key Dynamics</div>
+      <ul class="feature-list" id="sb-facts">
+        <li><strong>60.2° Ecliptic Tilt:</strong> Earth’s orbital plane isn’t perpendicular to the Sun’s travel—it’s tilted 60.2° relative to the galactic plane, so planets swing slightly ahead and behind the Sun each year.</li>
+        <li><strong>Asteroid Belt:</strong> Between Mars (1.52 AU) and Jupiter (5.20 AU), ~3,000 rendered rocky asteroids orbit in lockstep while streaming forward with the Sun.</li>
+        <li><strong>Interactive Inspection:</strong> Click any planet or its badge to inspect its orbital speed and jump straight into its rotating moon system.</li>
+      </ul>
+
+      <div id="sb-planet-link-wrap" style="margin-top:14px; display:none;">
+        <a class="hud-btn primary" id="sb-planet-link" href="planets.html" style="width:100%; justify-content:center;">
+          Explore Planet &amp; Moons &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div class="info-footer">
+      <button class="hud-btn" id="btn-reset-sun">Focus Sun</button>
+      <a class="hud-btn primary" href="planets.html">Open Planets Loop &rarr;</a>
+    </div>
+  </aside>
+
+  <!-- Bottom Flight Hints -->
+  <div class="hint-pill">
+    <span><span class="kbd">Drag</span> Orbit</span>
+    <span><span class="kbd">Scroll</span> Zoom</span>
+    <span><span class="kbd">WASD / QE</span> Fly</span>
+    <span><span class="kbd">Click</span> Inspect</span>
+  </div>
+
+  <!-- Bottom Controls Dock -->
+  <div class="controls-dock">
+    <div class="dock-group">
+      <button class="hud-btn primary" id="btn-play">Pause</button>
+      <span class="dock-label">Speed</span>
+      <input class="dock-slider" id="slider-speed" type="range" min="0.05" max="2.0" step="0.05" value="0.5">
+      <span class="dock-label" id="lbl-speed">0.50×</span>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <button class="hud-btn active" id="btn-tilt" title="Switch between true 60.2° galactic tilt and pure 90° axial corkscrew">60.2° Tilt</button>
+      <button class="hud-btn active" id="btn-scale" title="Balanced Relative keeps inner planets & Asteroid Belt clearly legible; True AU exaggerates outer giant distances">Balanced AU</button>
+      <button class="hud-btn active" id="btn-trails">Trails</button>
+      <button class="hud-btn active" id="btn-labels">Labels</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <button class="hud-btn active" data-cam="chase">Chase</button>
+      <button class="hud-btn" data-cam="side">Side Wave</button>
+      <button class="hud-btn" data-cam="vortex">Vortex</button>
+      <button class="hud-btn" data-cam="inner">Inner &amp; Belt</button>
+      <button class="hud-btn" data-cam="outer">Outer</button>
+      <button class="hud-btn" id="btn-show-info" style="display:none;">Info</button>
+    </div>
+  </div>
+
+  <div class="tooltip-3d" id="tooltip-3d"></div>
+
+  <div id="webgl-error">
+    <div class="error-box">
+      <h3 style="margin-bottom:8px; color:#fb7185;">WebGL Initialization Notice</h3>
+      <p style="font-size:13.5px; color:#cbd5e1; line-height:1.5;" id="webgl-error-msg">
+        Your browser could not initialize WebGL. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <script src="space/astronomy-data.js"></script>
+  <script src="space/surface-generator.js"></script>
+  <script src="space/scene-utils.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const { SUN, PLANETS } = window.SPACE_DATA;
+    const container = document.getElementById('canvas-container');
+    const markersLayer = document.getElementById('markers-layer');
+
+    let renderer, scene, camera, controls;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(Math.max(1, container.clientWidth || window.innerWidth), Math.max(1, container.clientHeight || window.innerHeight));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+    } catch (err) {
+      document.getElementById('webgl-error-msg').textContent = err.message || String(err);
+      document.getElementById('webgl-error').style.display = 'flex';
+      throw err;
+    }
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x03060e, 0.0016);
+
+    camera = new THREE.PerspectiveCamera(48, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 1200);
+    camera.position.set(44, 24, -56);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0, -14);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4;
+    controls.maxDistance = 420;
+    controls.update();
+
+    const freeFlight = window.SPACE_SCENE.attachFreeFlight(THREE, camera, controls);
+
+    // Lighting: Sun point light at origin + soft galactic ambient fill
+    scene.add(new THREE.AmbientLight(0x3a527a, 0.72));
+    const sunPointLight = new THREE.PointLight(0xfff1d6, 3.6, 520, 0.28);
+    sunPointLight.position.set(0, 0, 0);
+    scene.add(sunPointLight);
+
+    // Distant cosmic starfield + high-speed streaming interstellar stars & streaks along -Z
+    const bgStars = window.SPACE_SCENE.createStarfield(THREE, { count: 3200, radius: 520, size: 1.25 });
+    scene.add(bgStars);
+    const streaming = window.SPACE_SCENE.createStreamingSpace(THREE, { starCount: 3400, streakCount: 240 });
+    scene.add(streaming.group);
+
+    // Sun at co-moving origin traveling forward along +Z
+    const SUN_RADIUS = 3.2;
+    const sunObj = window.SPACE_SCENE.createSun(THREE, SUN_RADIUS);
+    scene.add(sunObj.group);
+
+    // Glowing Solar Wake Trail trailing behind Sun along -Z
+    const SUN_TRAIL_LEN = 185;
+    const SUN_TRAIL_PTS = 120;
+    const sunTrailPos = new Float32Array(SUN_TRAIL_PTS * 3);
+    const sunTrailCol = new Float32Array(SUN_TRAIL_PTS * 3);
+    for (let i = 0; i < SUN_TRAIL_PTS; i++) {
+      const f = i / (SUN_TRAIL_PTS - 1);
+      sunTrailPos[i * 3] = 0;
+      sunTrailPos[i * 3 + 1] = 0;
+      sunTrailPos[i * 3 + 2] = -f * SUN_TRAIL_LEN;
+      const alphaFade = Math.pow(1 - f, 1.6);
+      sunTrailCol[i * 3] = 1.0 * alphaFade;
+      sunTrailCol[i * 3 + 1] = 0.72 * alphaFade;
+      sunTrailCol[i * 3 + 2] = 0.25 * alphaFade;
+    }
+    const sunTrailGeo = new THREE.BufferGeometry();
+    sunTrailGeo.setAttribute('position', new THREE.BufferAttribute(sunTrailPos, 3));
+    sunTrailGeo.setAttribute('color', new THREE.BufferAttribute(sunTrailCol, 3));
+    const sunTrailLine = new THREE.Line(
+      sunTrailGeo,
+      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.78 })
+    );
+    scene.add(sunTrailLine);
+
+    // Velocity vector indicator arrow ahead of Sun (+Z)
+    const dirArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 6), 8, 0xfbbf24, 1.8, 1.0);
+    dirArrow.line.material.transparent = true;
+    dirArrow.line.material.opacity = 0.55;
+    dirArrow.cone.material.transparent = true;
+    dirArrow.cone.material.opacity = 0.65;
+    scene.add(dirArrow);
+
+    // Ecliptic Frame Group tilted relative to galactic travel (+Z)
+    // True ecliptic-to-galactic tilt is 60.2°: ecliptic normal (local +Y) makes 60.2° angle with galactic plane,
+    // or tilted so galactic travel (+Z) pierces the ecliptic at 60.2°.
+    let useTrueTilt = true;
+    let useTrueAU = false;
+    let showTrails = true;
+    let showLabels = true;
+    let isPlaying = true;
+    let simSpeed = 0.5;
+    let selectedPlanetId = null;
+
+    const eclipticGroup = new THREE.Group();
+    scene.add(eclipticGroup);
+
+    function applyEclipticTilt() {
+      // Rotate around X so ecliptic plane is tilted 60.2° vs 0° (90° perpendicular to +Z)
+      const tiltFromZ = useTrueTilt ? THREE.MathUtils.degToRad(90 - 60.2) : 0;
+      eclipticGroup.rotation.x = tiltFromZ;
+    }
+    applyEclipticTilt();
+
+    // Scale curves preserving strictly monotonic relative sizes & distances
+    // Real radii: Jup(11.2x E), Sat(9.45x E), Ura(4.0x E), Nep(3.88x E), Earth(1), Ven(0.95), Mar(0.53), Mer(0.38)
+    function getVisualRadius(p) {
+      const earthRel = p.radiusKm / 6371.0;
+      return 0.42 * Math.pow(earthRel, 0.52);
+    }
+
+    // Balanced AU vs True AU distances
+    function getOrbitRadius(p) {
+      if (useTrueAU) {
+        return 5.5 + p.distanceAU * 7.2;
+      }
+      // Monotonic compressed-outer curve that preserves inner rocky spacing + Asteroid Belt gap + outer giants
+      return 6.0 + Math.pow(p.distanceAU, 0.58) * 10.6;
+    }
+
+    function getBeltRadii() {
+      if (useTrueAU) {
+        return { inner: 5.5 + 2.15 * 7.2, outer: 5.5 + 3.25 * 7.2 };
+      }
+      return {
+        inner: 6.0 + Math.pow(2.15, 0.58) * 10.6,
+        outer: 6.0 + Math.pow(3.25, 0.58) * 10.6
+      };
+    }
+
+    // Build all 8 Planets + Orbital Rings + Helical Trails + Clickable Markers
+    const TRAIL_SAMPLES = 360;
+    const TRAIL_BACK_SPAN = 165; // -Z units in world space
+    const FORWARD_WORLD_SPEED = 24.0; // visual forward speed along +Z per sim-Earth-year
+    const YEAR_RAD_PER_SIM_SEC = 1.05; // Earth completes ~1 orbit every ~6 seconds at 1×
+
+    const planetNodes = [];
+    const clickableMeshes = [];
+    const tempVec = new THREE.Vector3();
+    const localOrbitPt = new THREE.Vector3();
+
+    PLANETS.forEach((p, idx) => {
+      const visR = getVisualRadius(p);
+      const texCanvases = window.SPACE_SURFACES.generatePlanetTextures(p.id, { width: 512, height: 256 });
+      const albedoTex = window.SPACE_SCENE.makeCanvasTexture(THREE, texCanvases.albedoCanvas, true);
+      const manifest = window.SPACE_SCENE.TEXTURE_MANIFEST.planets[p.id] || {};
+      const realUrl = p.id === 'venus' ? manifest.clouds : manifest.albedo;
+
+      const planetHolder = new THREE.Group();
+      const bodyGeo = new THREE.SphereGeometry(visR, 48, 36);
+      const bodyMat = new THREE.MeshStandardMaterial({
+        map: albedoTex,
+        roughness: 0.72,
+        metalness: 0.04,
+        emissive: new THREE.Color(p.hex),
+        emissiveIntensity: 0.06
+      });
+      if (realUrl) {
+        window.SPACE_SCENE.loadRealTexture(THREE, realUrl, true, (realTex) => {
+          bodyMat.map = realTex;
+          bodyMat.needsUpdate = true;
+        });
+      }
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      bodyMesh.scale.set(1, 1 - (p.flattening || 0), 1);
+      bodyMesh.rotation.z = -THREE.MathUtils.degToRad(p.visualTiltDeg || 0);
+      bodyMesh.userData = { planetId: p.id };
+      planetHolder.add(bodyMesh);
+      clickableMeshes.push(bodyMesh);
+
+      // Generous invisible click sphere for easy selection
+      const hitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(Math.max(visR * 2.2, 1.35), 12, 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.userData = { planetId: p.id };
+      planetHolder.add(hitMesh);
+      clickableMeshes.push(hitMesh);
+
+      // Rings for Saturn, Uranus, Neptune, Jupiter
+      if (p.rings && p.rings.opacity > 0.2) {
+        const ringCanvas = window.SPACE_SURFACES.generateRingTexture(p.id, 512);
+        const ringTex = window.SPACE_SCENE.makeCanvasTexture(THREE, ringCanvas, true);
+        const rGeo = new THREE.RingGeometry(visR * p.rings.innerR, visR * p.rings.outerR, 64, 1);
+        const rPos = rGeo.attributes.position;
+        const rUv = rGeo.attributes.uv;
+        const inner = visR * p.rings.innerR;
+        const outer = visR * p.rings.outerR;
+        for (let k = 0; k < rPos.count; k++) {
+          const r = Math.hypot(rPos.getX(k), rPos.getY(k));
+          rUv.setXY(k, Math.max(0, Math.min(1, (r - inner) / (outer - inner))), 0.5);
+        }
+        const rMat = new THREE.MeshBasicMaterial({
+          map: ringTex,
+          transparent: true,
+          opacity: p.rings.opacity,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        if (manifest.ring) {
+          window.SPACE_SCENE.loadRealTexture(THREE, manifest.ring, true, (realRingTex) => {
+            realRingTex.wrapS = THREE.ClampToEdgeWrapping;
+            realRingTex.wrapT = THREE.RepeatWrapping;
+            rMat.map = realRingTex;
+            rMat.needsUpdate = true;
+          });
+        }
+        const rMesh = new THREE.Mesh(rGeo, rMat);
+        rMesh.rotation.x = -Math.PI * 0.5;
+        rMesh.rotation.y = -THREE.MathUtils.degToRad(p.visualTiltDeg || 0);
+        planetHolder.add(rMesh);
+      }
+
+      eclipticGroup.add(planetHolder);
+
+      // Faint co-moving orbital circle in ecliptic plane
+      const orbitPts = [];
+      for (let s = 0; s <= 128; s++) {
+        const a = (s / 128) * Math.PI * 2;
+        orbitPts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+      }
+      const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPts);
+      const orbitCircle = new THREE.LineLoop(
+        orbitGeo,
+        new THREE.LineBasicMaterial({ color: p.hex, transparent: true, opacity: 0.16 })
+      );
+      eclipticGroup.add(orbitCircle);
+
+      // Analytical 3D Helical Trail in world space (trailing behind moving Sun along -Z)
+      const trailPos = new Float32Array(TRAIL_SAMPLES * 3);
+      const trailCol = new Float32Array(TRAIL_SAMPLES * 3);
+      const baseC = new THREE.Color(p.hex);
+      for (let s = 0; s < TRAIL_SAMPLES; s++) {
+        const fade = Math.pow(1 - s / (TRAIL_SAMPLES - 1), 1.35);
+        trailCol[s * 3] = baseC.r * fade;
+        trailCol[s * 3 + 1] = baseC.g * fade;
+        trailCol[s * 3 + 2] = baseC.b * fade;
+      }
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+      trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
+      const trailLine = new THREE.Line(
+        trailGeo,
+        new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false
+        })
+      );
+      scene.add(trailLine);
+
+      // Projected 2D marker badge
+      const badge = document.createElement('button');
+      badge.className = 'marker-badge';
+      badge.innerHTML = `<span class="marker-dot" style="background:${p.accent}"></span><span>${p.name}</span>`;
+      badge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectPlanet(p.id);
+      });
+      markersLayer.appendChild(badge);
+
+      planetNodes.push({
+        data: p,
+        holder: planetHolder,
+        bodyMesh,
+        orbitCircle,
+        trailGeo,
+        trailLine,
+        badge,
+        visR,
+        orbitR: getOrbitRadius(p),
+        phase: idx * 0.85,
+        inclRad: THREE.MathUtils.degToRad(p.orbitalInclinationDeg || 0),
+        omega: (365.256 / p.orbitalPeriodDays) * YEAR_RAD_PER_SIM_SEC
+      });
+    });
+
+    function refreshOrbitScales() {
+      planetNodes.forEach((pn) => {
+        pn.orbitR = getOrbitRadius(pn.data);
+        pn.orbitCircle.scale.setScalar(pn.orbitR);
+      });
+      rebuildBeltPositions();
+    }
+
+    // Main Asteroid Belt (~2,800 rocky irregular instanced bodies between Mars & Jupiter)
+    const BELT_COUNT = 2800;
+    const beltGeo = new THREE.DodecahedronGeometry(0.11, 0);
+    const beltMat = new THREE.MeshStandardMaterial({
+      color: 0x948c84,
+      roughness: 0.92,
+      metalness: 0.05
+    });
+    const beltInstanced = new THREE.InstancedMesh(beltGeo, beltMat, BELT_COUNT);
+    const beltMeta = [];
+    const beltRng = window.SPACE_SURFACES.mulberry32(7777);
+    const dummy = new THREE.Object3D();
+
+    for (let i = 0; i < BELT_COUNT; i++) {
+      beltMeta.push({
+        frac: beltRng(),
+        angle: beltRng() * Math.PI * 2,
+        yOff: (beltRng() - 0.5) * 1.4,
+        scale: 0.55 + Math.pow(beltRng(), 2.2) * 1.9,
+        rotSpeed: (beltRng() - 0.5) * 1.5,
+        orbSpeed: 0.14 + (1 - beltRng()) * 0.08
+      });
+    }
+
+    function rebuildBeltPositions(dtOrb = 0) {
+      const { inner, outer } = getBeltRadii();
+      for (let i = 0; i < BELT_COUNT; i++) {
+        const m = beltMeta[i];
+        m.angle += m.orbSpeed * dtOrb;
+        const r = inner + m.frac * (outer - inner);
+        dummy.position.set(Math.cos(m.angle) * r, m.yOff, Math.sin(m.angle) * r);
+        dummy.rotation.set(m.angle * 0.5, m.angle * m.rotSpeed, 0);
+        dummy.scale.set(m.scale, m.scale * 0.82, m.scale * 0.9);
+        dummy.updateMatrix();
+        beltInstanced.setMatrixAt(i, dummy.matrix);
+      }
+      beltInstanced.instanceMatrix.needsUpdate = true;
+    }
+    eclipticGroup.add(beltInstanced);
+
+    // Sun badge
+    const sunBadge = document.createElement('button');
+    sunBadge.className = 'marker-badge';
+    sunBadge.innerHTML = `<span class="marker-dot" style="background:#fbbf24"></span><span>Sun (230 km/s)</span>`;
+    sunBadge.addEventListener('click', () => resetToSunInfo());
+    markersLayer.appendChild(sunBadge);
+
+    refreshOrbitScales();
+
+    // Selection & Info Sidebar
+    const infoPanel = document.getElementById('info-panel');
+    const sbKicker = document.getElementById('sb-kicker');
+    const sbTitle = document.getElementById('sb-title');
+    const sbSub = document.getElementById('sb-sub');
+    const sbMetrics = document.getElementById('sb-metrics');
+    const sbSummary = document.getElementById('sb-summary');
+    const sbFacts = document.getElementById('sb-facts');
+    const sbLinkWrap = document.getElementById('sb-planet-link-wrap');
+    const sbLink = document.getElementById('sb-planet-link');
+
+    function resetToSunInfo() {
+      selectedPlanetId = null;
+      planetNodes.forEach((pn) => pn.badge.classList.remove('active'));
+      sunBadge.classList.add('active');
+      sbKicker.textContent = 'GALACTIC HELIX MODEL';
+      sbTitle.textContent = 'The Moving Solar System';
+      sbSub.textContent = 'Never passing through the same point twice';
+      sbMetrics.innerHTML = `
+        <div class="metric-box"><div class="metric-label">Sun Speed</div><div class="metric-val">230 km/s</div></div>
+        <div class="metric-box"><div class="metric-label">Galactic Year</div><div class="metric-val">~230 Million yrs</div></div>
+        <div class="metric-box"><div class="metric-label">Ecliptic Tilt</div><div class="metric-val">60.2° to Plane</div></div>
+        <div class="metric-box"><div class="metric-label">Asteroid Belt</div><div class="metric-val">2.2 – 3.2 AU</div></div>
+      `;
+      sbSummary.textContent = 'Textbooks draw the Solar System as a flat, stationary bullseye. In reality, our Sun hurtles around the Milky Way’s center at 230 km/s (828,000 km/h), dragging all 8 planets, the Asteroid Belt, and moons along sweeping 3D corkscrews through interstellar space.';
+      sbFacts.innerHTML = `
+        <li><strong>60.2° Ecliptic Tilt:</strong> Earth’s orbital plane isn’t perpendicular to the Sun’s travel—it’s tilted 60.2° relative to the galactic plane, so planets swing slightly ahead and behind the Sun each year.</li>
+        <li><strong>Asteroid Belt:</strong> Between Mars (1.52 AU) and Jupiter (5.20 AU), ~2,800 rendered rocky asteroids orbit in lockstep while streaming forward with the Sun.</li>
+        <li><strong>Interactive Inspection:</strong> Click any planet or its badge to inspect its orbital speed and jump straight into its rotating moon system.</li>
+      `;
+      sbLinkWrap.style.display = 'none';
+      infoPanel.classList.remove('collapsed');
+      document.getElementById('btn-show-info').style.display = 'none';
+    }
+
+    function selectPlanet(planetId) {
+      const pn = planetNodes.find((n) => n.data.id === planetId);
+      if (!pn) return;
+      const p = pn.data;
+      selectedPlanetId = p.id;
+
+      sunBadge.classList.remove('active');
+      planetNodes.forEach((n) => n.badge.classList.toggle('active', n.data.id === p.id));
+
+      sbKicker.textContent = `PLANET #${p.order} • ${p.type.toUpperCase()}`;
+      sbTitle.textContent = p.name;
+      sbSub.textContent = `${p.distanceAU} AU from Sun • Helical Pitch ${p.orbitalPeriodDays.toFixed(1)} d`;
+      sbMetrics.innerHTML = `
+        <div class="metric-box"><div class="metric-label">Distance</div><div class="metric-val">${p.distanceAU} AU</div></div>
+        <div class="metric-box"><div class="metric-label">Orbital Speed</div><div class="metric-val">${p.orbitalSpeedKms} km/s</div></div>
+        <div class="metric-box"><div class="metric-label">Orbital Period</div><div class="metric-val">${p.orbitalPeriodDays > 400 ? (p.orbitalPeriodDays / 365.25).toFixed(2) + ' yrs' : p.orbitalPeriodDays.toFixed(1) + ' d'}</div></div>
+        <div class="metric-box"><div class="metric-label">Radius</div><div class="metric-val">${p.radiusKm.toLocaleString()} km</div></div>
+      `;
+      sbSummary.textContent = p.summary;
+      sbFacts.innerHTML = p.facts.map((f) => `<li>${f}</li>`).join('');
+      sbLink.href = `planets.html?planet=${p.id}`;
+      sbLink.textContent = `Explore ${p.name} & Moons →`;
+      sbLinkWrap.style.display = 'block';
+      infoPanel.classList.remove('collapsed');
+      document.getElementById('btn-show-info').style.display = 'none';
+    }
+
+    // Raycasting on 3D planets
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const tooltip = document.getElementById('tooltip-3d');
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      camTransition = null;
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.planetId) {
+        const p = window.SPACE_DATA.getPlanet(hits[0].object.userData.planetId);
+        renderer.domElement.style.cursor = 'pointer';
+        tooltip.textContent = `${p.name} · ${p.distanceAU} AU · ${p.orbitalSpeedKms} km/s`;
+        tooltip.style.left = `${e.clientX + 14}px`;
+        tooltip.style.top = `${e.clientY - 12}px`;
+        tooltip.classList.add('visible');
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        tooltip.classList.remove('visible');
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.planetId) {
+        selectPlanet(hits[0].object.userData.planetId);
+      }
+    });
+
+    // Camera Presets
+    const CAM_PRESETS = {
+      chase: { pos: new THREE.Vector3(44, 24, -56), target: new THREE.Vector3(0, 0, -14) },
+      side: { pos: new THREE.Vector3(125, 10, -45), target: new THREE.Vector3(0, 0, -45) },
+      vortex: { pos: new THREE.Vector3(0, 8, 56), target: new THREE.Vector3(0, 0, -18) },
+      inner: { pos: new THREE.Vector3(24, 14, -22), target: new THREE.Vector3(0, 0, -6) },
+      outer: { pos: new THREE.Vector3(98, 52, -110), target: new THREE.Vector3(0, 0, -32) }
+    };
+    let camTransition = null;
+
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = CAM_PRESETS[btn.dataset.cam];
+        if (!preset) return;
+        document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b === btn));
+        camTransition = {
+          startPos: camera.position.clone(),
+          endPos: preset.pos.clone(),
+          startTarget: controls.target.clone(),
+          endTarget: preset.target.clone(),
+          progress: 0
+        };
+      });
+    });
+
+    // Controls Dock Wiring
+    const btnPlay = document.getElementById('btn-play');
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      btnPlay.classList.toggle('primary', isPlaying);
+    });
+
+    const sliderSpeed = document.getElementById('slider-speed');
+    const lblSpeed = document.getElementById('lbl-speed');
+    sliderSpeed.addEventListener('input', () => {
+      simSpeed = Number(sliderSpeed.value);
+      lblSpeed.textContent = `${simSpeed.toFixed(2)}×`;
+    });
+
+    const btnTilt = document.getElementById('btn-tilt');
+    btnTilt.addEventListener('click', () => {
+      useTrueTilt = !useTrueTilt;
+      applyEclipticTilt();
+      btnTilt.textContent = useTrueTilt ? '60.2° Tilt' : '90° Corkscrew';
+      document.getElementById('tel-tilt').textContent = useTrueTilt ? '60.2°' : '90.0° (Idealized)';
+    });
+
+    const btnScale = document.getElementById('btn-scale');
+    btnScale.addEventListener('click', () => {
+      useTrueAU = !useTrueAU;
+      btnScale.textContent = useTrueAU ? 'True AU' : 'Balanced AU';
+      refreshOrbitScales();
+    });
+
+    const btnTrails = document.getElementById('btn-trails');
+    btnTrails.addEventListener('click', () => {
+      showTrails = !showTrails;
+      btnTrails.classList.toggle('active', showTrails);
+      planetNodes.forEach((pn) => { pn.trailLine.visible = showTrails; });
+      sunTrailLine.visible = showTrails;
+    });
+
+    const btnLabels = document.getElementById('btn-labels');
+    btnLabels.addEventListener('click', () => {
+      showLabels = !showLabels;
+      btnLabels.classList.toggle('active', showLabels);
+      markersLayer.style.display = showLabels ? 'block' : 'none';
+    });
+
+    document.getElementById('btn-toggle-info').addEventListener('click', () => {
+      infoPanel.classList.add('collapsed');
+      document.getElementById('btn-show-info').style.display = 'inline-flex';
+    });
+    document.getElementById('btn-show-info').addEventListener('click', () => {
+      infoPanel.classList.remove('collapsed');
+      document.getElementById('btn-show-info').style.display = 'none';
+    });
+    document.getElementById('btn-reset-sun').addEventListener('click', resetToSunInfo);
+
+    function handleResize() {
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', handleResize);
+
+    // Main Animation Loop
+    const clock = new THREE.Clock();
+    const eclipticQuat = new THREE.Quaternion();
+    let simYearsElapsed = 0;
+
+    const telTime = document.getElementById('tel-time');
+    const telDist = document.getElementById('tel-dist');
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      sunObj.update(elapsed);
+
+      const effDt = isPlaying ? dt * simSpeed : 0;
+      const simYearDelta = (effDt * YEAR_RAD_PER_SIM_SEC) / (Math.PI * 2);
+      simYearsElapsed += simYearDelta;
+
+      // Stream interstellar stars & dust backward along -Z
+      streaming.update(effDt, FORWARD_WORLD_SPEED * 1.45);
+
+      // Update cosmic telemetry counters
+      telTime.textContent = `${simYearsElapsed.toFixed(2)} Earth yrs`;
+      const kmPerEarthYear = SUN.galacticSpeedKms * 31557600;
+      const totalBilKm = (simYearsElapsed * kmPerEarthYear) / 1e9;
+      telDist.textContent = `${totalBilKm.toFixed(2)}B km`;
+
+      // Update Asteroid Belt rotation
+      if (effDt > 0) rebuildBeltPositions(effDt);
+
+      eclipticQuat.copy(eclipticGroup.quaternion);
+
+      // Update all 8 planets + analytical smooth helical trails
+      planetNodes.forEach((pn) => {
+        pn.phase += pn.omega * effDt;
+        const x = Math.cos(pn.phase) * pn.orbitR;
+        const z = Math.sin(pn.phase) * pn.orbitR;
+        const y = Math.sin(pn.phase) * pn.orbitR * Math.sin(pn.inclRad);
+        pn.holder.position.set(x, y, z);
+        pn.bodyMesh.rotation.y += effDt * 0.24 * (pn.data.spinDir || 1);
+
+        if (showTrails) {
+          const arr = pn.trailGeo.attributes.position.array;
+          for (let s = 0; s < TRAIL_SAMPLES; s++) {
+            const frac = s / (TRAIL_SAMPLES - 1);
+            const zTrail = -frac * TRAIL_BACK_SPAN;
+            // Time back along trail (trail spans ~7 Earth years of galactic travel)
+            const dtBack = (frac * TRAIL_BACK_SPAN) / FORWARD_WORLD_SPEED;
+            const pastPhase = pn.phase - pn.omega * dtBack * (Math.PI * 2 / YEAR_RAD_PER_SIM_SEC);
+            localOrbitPt.set(
+              Math.cos(pastPhase) * pn.orbitR,
+              Math.sin(pastPhase) * pn.orbitR * Math.sin(pn.inclRad),
+              Math.sin(pastPhase) * pn.orbitR
+            );
+            localOrbitPt.applyQuaternion(eclipticQuat);
+            arr[s * 3] = localOrbitPt.x;
+            arr[s * 3 + 1] = localOrbitPt.y;
+            arr[s * 3 + 2] = localOrbitPt.z + zTrail;
+          }
+          pn.trailGeo.attributes.position.needsUpdate = true;
+        }
+      });
+
+      freeFlight.update(dt);
+
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + dt * 1.6);
+        const ease = 1 - Math.pow(1 - camTransition.progress, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (camTransition.progress >= 1) camTransition = null;
+      }
+
+      controls.update();
+
+      // Project 2D Badges
+      if (showLabels) {
+        const wHalf = Math.max(1, container.clientWidth) * 0.5;
+        const hHalf = Math.max(1, container.clientHeight) * 0.5;
+
+        // Sun badge
+        tempVec.set(0, SUN_RADIUS + 1.1, 0).project(camera);
+        if (tempVec.z > 1) {
+          sunBadge.style.opacity = '0';
+        } else {
+          sunBadge.style.opacity = '1';
+          sunBadge.style.left = `${tempVec.x * wHalf + wHalf}px`;
+          sunBadge.style.top = `${-(tempVec.y * hHalf) + hHalf}px`;
+        }
+
+        planetNodes.forEach((pn) => {
+          pn.holder.getWorldPosition(tempVec);
+          tempVec.y += pn.visR + 0.55;
+          tempVec.project(camera);
+          if (tempVec.z > 1 || tempVec.z < -1) {
+            pn.badge.style.opacity = '0';
+            pn.badge.style.pointerEvents = 'none';
+          } else {
+            pn.badge.style.opacity = '1';
+            pn.badge.style.pointerEvents = 'auto';
+            pn.badge.style.left = `${tempVec.x * wHalf + wHalf}px`;
+            pn.badge.style.top = `${-(tempVec.y * hHalf) + hHalf}px`;
+          }
+        });
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

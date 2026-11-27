@@ -355,6 +355,81 @@
             <circle cx="180" cy="122" r="4.5" fill="#fbbf24" />
           </svg>
         `
+      },
+      {
+        title: "Solar System",
+        href: "loops/solar-system.html",
+        badge: "Galactic Helix · 3D",
+        tags: ["Astrophysics", "8 Planets", "Asteroid Belt"],
+        description:
+          "Watch our entire Solar System hurtling through the Milky Way at 828,000 km/h—all 8 planets and the Asteroid Belt tracing sweeping 3D helical corkscrews around a racing Sun.",
+        visual: `
+          <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="helixGrad" x1="35" y1="78" x2="320" y2="78" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1" />
+                <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+            </defs>
+            <!-- Solar wake -->
+            <line x1="30" y1="78" x2="275" y2="78" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.55" stroke-dasharray="6 4" />
+            <!-- Helical waves -->
+            <path d="M 30 78 Q 70 28 110 78 T 190 78 T 270 78" stroke="url(#helixGrad)" stroke-width="2.2" fill="none" />
+            <path d="M 30 78 Q 70 120 110 78 T 190 78 T 270 78" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.5" fill="none" />
+            <path d="M 45 78 Q 85 46 125 78 T 205 78 T 285 78" stroke="#2dd4bf" stroke-opacity="0.65" stroke-width="1.4" fill="none" />
+            <!-- Moving Sun -->
+            <circle cx="275" cy="78" r="15" fill="#fbbf24" fill-opacity="0.25" />
+            <circle cx="275" cy="78" r="9" fill="#fbbf24" />
+            <!-- Planets along corkscrew -->
+            <circle cx="235" cy="54" r="4" fill="#38bdf8" />
+            <circle cx="195" cy="96" r="6" fill="#fb923c" />
+            <circle cx="152" cy="58" r="5" fill="#eab308" />
+            <circle cx="110" cy="94" r="3.5" fill="#6366f1" />
+          </svg>
+        `
+      },
+      {
+        title: "Planets",
+        href: "loops/planets.html",
+        badge: "8 Worlds · 3D",
+        tags: ["Planetary Science", "Atmospheres", "Moons"],
+        description:
+          "Select any of the 8 planets to inspect high-detail surface rotation, super-rotating clouds, Saturn's ring shadows, and orbiting moons moving at exact proportional speeds.",
+        visual: `
+          <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="180" cy="78" rx="92" ry="26" transform="rotate(-18 180 78)" stroke="#eab308" stroke-width="5" stroke-opacity="0.35" />
+            <ellipse cx="180" cy="78" rx="76" ry="20" transform="rotate(-18 180 78)" stroke="#fde047" stroke-width="1.5" stroke-opacity="0.7" />
+            <circle cx="180" cy="78" r="30" fill="#0f2948" stroke="#38bdf8" stroke-width="1.8" />
+            <path d="M 152 68 Q 180 60 208 68" stroke="#7dd3fc" stroke-width="1.4" stroke-opacity="0.65" fill="none" />
+            <path d="M 150 80 Q 180 72 210 80" stroke="#fbbf24" stroke-width="1.4" stroke-opacity="0.55" fill="none" />
+            <path d="M 154 90 Q 180 84 206 90" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.5" fill="none" />
+            <!-- Orbiting moons -->
+            <ellipse cx="180" cy="78" rx="130" ry="44" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.45" />
+            <circle cx="62" cy="64" r="4.5" fill="#e2e8f0" />
+            <circle cx="294" cy="96" r="5.5" fill="#fbbf24" />
+          </svg>
+        `
+      },
+      {
+        title: "Moons",
+        href: "loops/moons.html",
+        badge: "164 Moons · 3D",
+        tags: ["Lunar Geology", "Cryo-Plumes", "Tidal Lock"],
+        description:
+          "Explore all 164 officially named moons organized by planet and alphabetically—featuring 3D sculpted craters, Enceladus ice plumes, Io's glowing lava, Titan's haze, and accurate axial spin.",
+        visual: `
+          <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="180" cy="78" r="38" fill="#13223b" stroke="#94a3b8" stroke-width="1.6" />
+            <circle cx="166" cy="66" r="9" fill="rgba(56, 189, 248, 0.14)" stroke="#7dd3fc" stroke-width="1.2" />
+            <circle cx="195" cy="90" r="6" fill="rgba(148, 163, 184, 0.18)" stroke="#cbd5e1" stroke-width="1" />
+            <circle cx="192" cy="62" r="4" fill="rgba(148, 163, 184, 0.18)" stroke="#cbd5e1" stroke-width="1" />
+            <!-- Axis & rotation arc -->
+            <line x1="180" y1="22" x2="180" y2="134" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 3" stroke-opacity="0.7" />
+            <path d="M 136 86 A 52 16 0 0 0 224 86" stroke="#2dd4bf" stroke-width="1.6" stroke-dasharray="5 3" fill="none" />
+            <polygon points="224,86 216,81 218,90" fill="#2dd4bf" />
+          </svg>
+        `
       }
     ];
 

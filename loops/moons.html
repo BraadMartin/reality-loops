@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moons — Reality Loops</title>
+  <meta name="description" content="Explore all 164 officially named moons in our Solar System—organized by planet and alphabetically—with bespoke 3D geological models, accurate axial rotations, cryo-plumes, and volcanic hotspots.">
+  <link rel="stylesheet" href="space/space-ui.css?v=2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top Floating HUD -->
+  <header class="hud-top">
+    <div class="hud-top-left">
+      <a class="back-home-link" href="../index.html" title="Back to Reality Loops Catalog">&larr; Loops</a>
+      <div class="brand-card">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">Moons</div>
+          <div class="brand-sub">164 Named Moons &bull; Organized by Planet &amp; Alphabetically</div>
+        </div>
+      </div>
+      <a class="hud-btn primary" id="top-planet-link" href="planets.html?planet=earth">
+        &larr; Orbiting Earth &bull; View Planet
+      </a>
+    </div>
+
+    <nav class="loop-switcher" aria-label="Space Reality Loops">
+      <a class="loop-pill" href="solar-system.html">Solar System</a>
+      <a class="loop-pill" href="planets.html">Planets</a>
+      <a class="loop-pill active" href="moons.html">Moons</a>
+    </nav>
+  </header>
+
+  <!-- Left Collapsible Moon Selector Drawer (Grouped by Planet -> Alphabetical) -->
+  <aside class="moon-drawer" id="moon-drawer" aria-label="Moon Selector">
+    <div class="drawer-header">
+      <div class="drawer-title-row">
+        <span class="drawer-title">Moon Selector</span>
+        <span class="drawer-count" id="drawer-count">164 Moons</span>
+      </div>
+      <input class="search-input" id="moon-search" type="search" placeholder="Search 164 moons (e.g. Europa, Titan)..." autocomplete="off">
+      <div class="filter-row">
+        <button class="filter-chip active" data-filter="all">All 164 Named</button>
+        <button class="filter-chip" data-filter="major">Major &amp; Notable</button>
+      </div>
+    </div>
+
+    <div class="drawer-scroll" id="moon-list-scroll"></div>
+  </aside>
+
+  <!-- Right Moon Science & Telemetry Panel -->
+  <aside class="info-panel" id="info-panel" aria-label="Moon Details">
+    <div class="info-header">
+      <div>
+        <div class="info-kicker" id="sb-kicker">EARTH • REGULAR SYNCHRONOUS</div>
+        <h2 class="info-title" id="sb-title">Moon</h2>
+        <div class="info-subtitle" id="sb-sub">Discovered Prehistoric • Radius 1,737.4 km</div>
+      </div>
+      <button class="hud-btn" id="btn-toggle-info" title="Collapse Info Panel">&times;</button>
+    </div>
+
+    <div class="info-body">
+      <div class="metrics-grid" id="sb-metrics"></div>
+
+      <div class="section-heading">Rotational Behavior</div>
+      <p class="prose" id="sb-rot-desc"></p>
+
+      <div class="section-heading">Geology &amp; Exploration</div>
+      <p class="prose" id="sb-summary"></p>
+      <ul class="feature-list" id="sb-features"></ul>
+
+      <div style="margin-top:14px;">
+        <a class="hud-btn primary" id="sb-planet-link" href="planets.html?planet=earth" style="width:100%; justify-content:center;">
+          &larr; Return to Earth &amp; Its Moon System
+        </a>
+      </div>
+    </div>
+
+    <div class="info-footer">
+      <button class="hud-btn" id="btn-prev-moon">&larr; Prev Moon</button>
+      <span class="dock-label" id="sb-index-label">1 / 164</span>
+      <button class="hud-btn" id="btn-next-moon">Next Moon &rarr;</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Flight Hints -->
+  <div class="hint-pill">
+    <span><span class="kbd">Drag</span> Orbit</span>
+    <span><span class="kbd">Scroll</span> Zoom</span>
+    <span><span class="kbd">WASD / QE</span> Fly</span>
+  </div>
+
+  <!-- Bottom Controls Dock -->
+  <div class="controls-dock">
+    <div class="dock-group">
+      <button class="hud-btn" id="btn-toggle-drawer">Moons List</button>
+      <button class="hud-btn primary" id="btn-play">Pause</button>
+      <span class="dock-label">Spin</span>
+      <input class="dock-slider" id="slider-speed" type="range" min="0.05" max="1.0" step="0.05" value="0.2">
+      <span class="dock-label" id="lbl-speed">0.20×</span>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <button class="hud-btn active" id="btn-spin-mode" title="Gentle Showcase shows slow visible rotation for every moon; True Relative scales speed inversely with actual rotation period">Spin: Showcase</button>
+      <button class="hud-btn active" id="btn-lighting">Sunlit</button>
+      <button class="hud-btn" id="btn-axis">Spin Axis</button>
+      <button class="hud-btn" id="btn-titan-ir" style="display:none;" title="Peer through Titan's golden methane haze to view liquid Kraken & Ligeia Mare">Titan Infrared</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <button class="hud-btn active" data-cam="hero">Hero</button>
+      <button class="hud-btn" data-cam="north">North Pole</button>
+      <button class="hud-btn" data-cam="south">South Pole</button>
+      <button class="hud-btn" id="btn-show-info" style="display:none;">Info</button>
+    </div>
+  </div>
+
+  <div id="loading-indicator">Sculpting 3D Moon Model...</div>
+
+  <div id="webgl-error">
+    <div class="error-box">
+      <h3 style="margin-bottom:8px; color:#fb7185;">WebGL Initialization Notice</h3>
+      <p style="font-size:13.5px; color:#cbd5e1; line-height:1.5;" id="webgl-error-msg">
+        Your browser could not initialize WebGL. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <script src="space/astronomy-data.js"></script>
+  <script src="space/surface-generator.js"></script>
+  <script src="space/scene-utils.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const { PLANETS, MOONS, getPlanet, getMoon, getMoonsForPlanet, formatPeriod } = window.SPACE_DATA;
+    const container = document.getElementById('canvas-container');
+    const loadingEl = document.getElementById('loading-indicator');
+
+    let renderer, scene, camera, controls;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(Math.max(1, container.clientWidth || window.innerWidth), Math.max(1, container.clientHeight || window.innerHeight));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+    } catch (err) {
+      document.getElementById('webgl-error-msg').textContent = err.message || String(err);
+      document.getElementById('webgl-error').style.display = 'flex';
+      throw err;
+    }
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.05, 1200);
+    camera.position.set(5.4, 2.2, 6.8);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 42;
+    controls.update();
+
+    const freeFlight = window.SPACE_SCENE.attachFreeFlight(THREE, camera, controls);
+
+    // Lighting
+    const SUN_DIR = new THREE.Vector3(1.0, 0.25, 0.62).normalize();
+    const ambientLight = new THREE.AmbientLight(0x283a58, 0.56);
+    scene.add(ambientLight);
+    const sunLight = new THREE.DirectionalLight(0xfff9ee, 2.95);
+    sunLight.position.copy(SUN_DIR).multiplyScalar(60);
+    scene.add(sunLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.22);
+    rimLight.position.set(-40, -18, -30);
+    scene.add(rimLight);
+
+    scene.add(window.SPACE_SCENE.createStarfield(THREE, { count: 5200, radius: 580, size: 1.25 }));
+
+    const HERO_RADIUS = 2.4;
+    let currentMoon = null;
+    let moonAssembly = null;
+
+    let isPlaying = true;
+    let speedMultiplier = 0.2;
+    let showcaseSpinMode = true;
+    let fullLitMode = false;
+    let showSpinAxis = false;
+    let titanInfrared = false;
+    let camTransition = null;
+
+    // Ordered flat list grouped by Planet -> Alphabetical for Prev/Next stepping
+    const ORDERED_MOONS = [];
+    PLANETS.forEach((p) => {
+      getMoonsForPlanet(p.id).forEach((m) => ORDERED_MOONS.push(m));
+    });
+
+    // Build Left Moon Selector Drawer (Grouped by Planet -> Alphabetical)
+    const moonListScroll = document.getElementById('moon-list-scroll');
+    const searchInput = document.getElementById('moon-search');
+    const drawerCount = document.getElementById('drawer-count');
+    let filterMode = 'all'; // 'all' | 'major'
+    const openGroups = new Set(['earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']);
+    const moonRowButtons = new Map();
+
+    function renderMoonDrawer() {
+      const q = searchInput.value.trim().toLowerCase();
+      moonListScroll.innerHTML = '';
+      moonRowButtons.clear();
+      let visibleCount = 0;
+
+      PLANETS.forEach((planet) => {
+        const allPlanetMoons = getMoonsForPlanet(planet.id);
+        const filtered = allPlanetMoons.filter((m) => {
+          if (filterMode === 'major' && !m.isMajor) return false;
+          if (q && !m.name.toLowerCase().includes(q) && !planet.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        // When searching, hide planets with 0 matches; otherwise show all 8 planets cleanly
+        if (q && filtered.length === 0) return;
+
+        visibleCount += filtered.length;
+
+        const group = document.createElement('div');
+        const isOpen = q.length > 0 || openGroups.has(planet.id) || (currentMoon && currentMoon.planetId === planet.id);
+        group.className = `planet-group${isOpen ? ' open' : ''}`;
+
+        const header = document.createElement('button');
+        header.className = 'planet-group-header';
+        header.innerHTML = `
+          <span class="planet-group-left">
+            <span class="planet-dot" style="background:${planet.accent}"></span>
+            <span>${planet.name}</span>
+          </span>
+          <span class="planet-group-meta">
+            <span>${filtered.length}</span>
+            <span>${isOpen ? '▾' : '▸'}</span>
+          </span>
+        `;
+        header.addEventListener('click', () => {
+          if (openGroups.has(planet.id)) openGroups.delete(planet.id);
+          else openGroups.add(planet.id);
+          group.classList.toggle('open');
+          header.querySelector('.planet-group-meta span:last-child').textContent = group.classList.contains('open') ? '▾' : '▸';
+        });
+        group.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'planet-group-list';
+
+        if (allPlanetMoons.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'moon-empty-note';
+          empty.textContent = '0 natural satellites';
+          list.appendChild(empty);
+        } else if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'moon-empty-note';
+          empty.textContent = 'No major moons match filter';
+          list.appendChild(empty);
+        } else {
+          filtered.forEach((m) => {
+            const row = document.createElement('button');
+            row.className = `moon-row-btn${currentMoon && currentMoon.id === m.id ? ' active' : ''}`;
+            row.innerHTML = `
+              <span>${m.name}</span>
+              <span class="moon-row-radius">${m.radiusKm < 10 ? m.radiusKm.toFixed(1) : Math.round(m.radiusKm)} km</span>
+            `;
+            row.addEventListener('click', () => loadMoon(m.id, true));
+            list.appendChild(row);
+            moonRowButtons.set(m.id, row);
+          });
+        }
+
+        group.appendChild(list);
+        moonListScroll.appendChild(group);
+      });
+
+      drawerCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'Moon' : 'Moons'}`;
+    }
+
+    searchInput.addEventListener('input', renderMoonDrawer);
+    document.querySelectorAll('[data-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        filterMode = chip.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((c) => c.classList.toggle('active', c === chip));
+        renderMoonDrawer();
+      });
+    });
+
+    function updateLighting() {
+      ambientLight.intensity = fullLitMode ? 2.55 : 0.56;
+      sunLight.intensity = fullLitMode ? 1.55 : 2.95;
+      if (moonAssembly) moonAssembly.setLightingMode(fullLitMode, SUN_DIR);
+    }
+
+    function updateMoonInfo(moon) {
+      const parent = getPlanet(moon.planetId);
+      const rot = moon.rotation || {};
+      const dirText = rot.type === 'chaotic'
+        ? 'Chaotic / Non-principal-axis'
+        : rot.direction < 0 ? 'Retrograde' : 'Prograde';
+
+      document.getElementById('sb-kicker').textContent = `${parent.name.toUpperCase()} • ${moon.group.toUpperCase()}`;
+      document.getElementById('sb-title').textContent = moon.name;
+      document.getElementById('sb-sub').textContent = `Discovered ${moon.discoveryYear} • Orbiting ${parent.name}`;
+
+      document.getElementById('sb-metrics').innerHTML = `
+        <div class="metric-box"><div class="metric-label">Mean Radius</div><div class="metric-val">${moon.radiusKm.toLocaleString()} km</div></div>
+        <div class="metric-box"><div class="metric-label">Rotation Period</div><div class="metric-val">${rot.type === 'chaotic' ? 'Chaotic' : rot.type === 'unmeasured' ? 'Unmeasured' : formatPeriod(rot.periodHours)}</div></div>
+        <div class="metric-box"><div class="metric-label">Orbital Period</div><div class="metric-val">${Math.abs(moon.orbitalPeriodDays).toFixed(2)} d ${moon.orbitalPeriodDays < 0 ? '(Retro)' : ''}</div></div>
+        <div class="metric-box"><div class="metric-label">Distance</div><div class="metric-val">${moon.semiMajorAxisKm.toLocaleString()} km</div></div>
+        <div class="metric-box"><div class="metric-label">Inclination</div><div class="metric-val">${moon.inclinationDeg.toFixed(2)}°</div></div>
+        <div class="metric-box"><div class="metric-label">Albedo</div><div class="metric-val">${moon.albedo.toFixed(2)}</div></div>
+      `;
+
+      let rotExplain = '';
+      if (rot.type === 'chaotic') {
+        rotExplain = `${moon.name} does not spin steadily—tidal torques on its potato shape and resonance with Titan drive chaotic tumbling across all three axes.`;
+      } else if (rot.type === 'unmeasured') {
+        rotExplain = `Direct spin-period telemetry has not yet been resolved for ${moon.name} (${rot.label}); shown here with a gentle exploratory tumble.`;
+      } else if (rot.type === 'synchronous') {
+        rotExplain = `Tidally locked to ${parent.name}: ${moon.name} rotates once per ${formatPeriod(rot.periodHours)} (${dirText.toLowerCase()}) around a ${rot.axialTiltDeg.toFixed(1)}° tilted axis, keeping one hemisphere perpetually facing its host planet.`;
+      } else {
+        rotExplain = `Non-synchronous rotator: ${moon.name} is too distant from ${parent.name} for tidal locking and spins independently every ${formatPeriod(rot.periodHours)} (${dirText.toLowerCase()}).`;
+      }
+
+      document.getElementById('sb-rot-desc').textContent = rotExplain;
+      document.getElementById('sb-summary').textContent = moon.summary;
+      document.getElementById('sb-features').innerHTML = moon.features.map((f) => `<li>${f}</li>`).join('');
+
+      const planetHref = `planets.html?planet=${encodeURIComponent(parent.id)}`;
+      const topLink = document.getElementById('top-planet-link');
+      topLink.href = planetHref;
+      topLink.innerHTML = `&larr; Orbiting ${parent.name} &bull; View Planet`;
+
+      const sbLink = document.getElementById('sb-planet-link');
+      sbLink.href = planetHref;
+      sbLink.innerHTML = `&larr; Return to ${parent.name} &amp; Its Moon System`;
+
+      const ordIdx = ORDERED_MOONS.findIndex((m) => m.id === moon.id);
+      document.getElementById('sb-index-label').textContent = `${ordIdx + 1} / ${ORDERED_MOONS.length}`;
+
+      const titanBtn = document.getElementById('btn-titan-ir');
+      if (moon.id === 'titan') {
+        titanBtn.style.display = 'inline-flex';
+        titanBtn.classList.toggle('active', titanInfrared);
+      } else {
+        titanBtn.style.display = 'none';
+        titanInfrared = false;
+      }
+    }
+
+    function flyToPreset(presetName) {
+      const presets = {
+        hero: { pos: new THREE.Vector3(5.4, 2.2, 6.8), target: new THREE.Vector3(0, 0, 0) },
+        north: { pos: new THREE.Vector3(0.05, 8.2, 0.8), target: new THREE.Vector3(0, 0, 0) },
+        south: { pos: new THREE.Vector3(0.05, -8.2, 0.8), target: new THREE.Vector3(0, 0, 0) }
+      };
+      const pr = presets[presetName] || presets.hero;
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: pr.pos,
+        startTarget: controls.target.clone(),
+        endTarget: pr.target,
+        progress: 0
+      };
+      document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === presetName));
+    }
+
+    function loadMoon(moonId, syncUrl) {
+      const moon = getMoon(moonId);
+      currentMoon = moon;
+      openGroups.add(moon.planetId);
+
+      if (syncUrl) {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('moon', moon.id);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      }
+
+      loadingEl.classList.add('visible');
+      requestAnimationFrame(() => {
+        if (moonAssembly) {
+          scene.remove(moonAssembly.root);
+          moonAssembly.dispose();
+          moonAssembly = null;
+        }
+
+        moonAssembly = window.SPACE_SCENE.createMoonAssembly(THREE, moon, {
+          radius: HERO_RADIUS,
+          isHero: true,
+          texRes: { width: 1536, height: 768 },
+          sunDir: SUN_DIR,
+          showAxis: showSpinAxis
+        });
+        scene.add(moonAssembly.root);
+
+        updateLighting();
+        updateMoonInfo(moon);
+        renderMoonDrawer();
+
+        const activeRow = moonRowButtons.get(moon.id);
+        if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+
+        flyToPreset('hero');
+        loadingEl.classList.remove('visible');
+      });
+    }
+
+    // Controls Wiring
+    const btnPlay = document.getElementById('btn-play');
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      btnPlay.classList.toggle('primary', isPlaying);
+    });
+
+    const sliderSpeed = document.getElementById('slider-speed');
+    const lblSpeed = document.getElementById('lbl-speed');
+    sliderSpeed.addEventListener('input', () => {
+      speedMultiplier = Number(sliderSpeed.value);
+      lblSpeed.textContent = `${speedMultiplier.toFixed(2)}×`;
+    });
+
+    const btnSpinMode = document.getElementById('btn-spin-mode');
+    btnSpinMode.addEventListener('click', () => {
+      showcaseSpinMode = !showcaseSpinMode;
+      btnSpinMode.textContent = showcaseSpinMode ? 'Spin: Showcase' : 'Spin: True Rel';
+    });
+
+    const btnLighting = document.getElementById('btn-lighting');
+    btnLighting.addEventListener('click', () => {
+      fullLitMode = !fullLitMode;
+      btnLighting.textContent = fullLitMode ? 'Full Lit' : 'Sunlit';
+      btnLighting.classList.toggle('active', !fullLitMode);
+      updateLighting();
+    });
+
+    const btnAxis = document.getElementById('btn-axis');
+    btnAxis.addEventListener('click', () => {
+      showSpinAxis = !showSpinAxis;
+      btnAxis.classList.toggle('active', showSpinAxis);
+      if (moonAssembly) moonAssembly.setShowAxis(showSpinAxis);
+    });
+
+    const btnTitanIr = document.getElementById('btn-titan-ir');
+    btnTitanIr.addEventListener('click', () => {
+      titanInfrared = !titanInfrared;
+      btnTitanIr.classList.toggle('active', titanInfrared);
+      if (moonAssembly) moonAssembly.setInfraredMode(titanInfrared);
+    });
+
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => flyToPreset(btn.dataset.cam));
+    });
+
+    const moonDrawer = document.getElementById('moon-drawer');
+    document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+      moonDrawer.classList.toggle('collapsed');
+    });
+
+    const infoPanel = document.getElementById('info-panel');
+    document.getElementById('btn-toggle-info').addEventListener('click', () => {
+      infoPanel.classList.add('collapsed');
+      document.getElementById('btn-show-info').style.display = 'inline-flex';
+    });
+    document.getElementById('btn-show-info').addEventListener('click', () => {
+      infoPanel.classList.remove('collapsed');
+      document.getElementById('btn-show-info').style.display = 'none';
+    });
+
+    document.getElementById('btn-prev-moon').addEventListener('click', () => {
+      const idx = ORDERED_MOONS.findIndex((m) => m.id === currentMoon.id);
+      const prev = ORDERED_MOONS[(idx - 1 + ORDERED_MOONS.length) % ORDERED_MOONS.length];
+      loadMoon(prev.id, true);
+    });
+    document.getElementById('btn-next-moon').addEventListener('click', () => {
+      const idx = ORDERED_MOONS.findIndex((m) => m.id === currentMoon.id);
+      const next = ORDERED_MOONS[(idx + 1) % ORDERED_MOONS.length];
+      loadMoon(next.id, true);
+    });
+
+    renderer.domElement.addEventListener('pointerdown', () => { camTransition = null; });
+
+    function handleResize() {
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', handleResize);
+
+    // Parse initial ?moon=<id>
+    const params = new URLSearchParams(window.location.search);
+    const initialMoonId = params.get('moon') || 'moon';
+    loadMoon(initialMoonId, false);
+
+    // Render Loop
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (currentMoon && moonAssembly) {
+        let simHoursDelta = 0;
+        if (isPlaying) {
+          const rot = currentMoon.rotation || {};
+          if (showcaseSpinMode) {
+            // Calibrated to Earth baseline: 5.3188 s/rev at 1.0x max, ~26.6 s/rev at 0.2x default
+            const pHours = rot.periodHours || 48;
+            simHoursDelta = dt * (pHours / 5.3188) * speedMultiplier;
+          } else {
+            // True relative rate anchored to fastest moon (4.26h) so NO moon exceeds 1.0x Earth max
+            simHoursDelta = dt * (4.26 / 5.3188) * speedMultiplier;
+          }
+        }
+        moonAssembly.update(dt, simHoursDelta, elapsed, speedMultiplier);
+      }
+
+      freeFlight.update(dt);
+
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + dt * 1.7);
+        const ease = 1 - Math.pow(1 - camTransition.progress, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (camTransition.progress >= 1) camTransition = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
