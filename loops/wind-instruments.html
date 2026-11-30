@@ -1112,7 +1112,9 @@
     </div>
   </div>
 
-  <!-- Modular Wind Instruments Scripts -->
+  <!-- Shared Reality Loops Utilities & Modular Wind Instruments Scripts -->
+  <script src="shared-viewport-guard.js"></script>
+  <script src="shared-human-model.js"></script>
   <script src="wind-instruments/wind-shared-stages.js"></script>
   <script src="wind-instruments/instrument-registry.js"></script>
   <script src="wind-instruments/micro-diagrams.js"></script>
@@ -1163,9 +1165,14 @@
     controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
-    controls.minDistance = 0.28;
+    controls.minDistance = 0.14;
     controls.maxDistance = 5.5;
     controls.maxPolarAngle = Math.PI * 0.88;
+
+    // Prevent trackpad/browser pinch-zoom from hiding controls or enlarging labels
+    if (window.REALITY_VIEWPORT) {
+      window.REALITY_VIEWPORT.attach(camera, controls, renderer.domElement);
+    }
 
     // Studio & warm metallic reflection lighting (makes brass gleam realistically!)
     scene.add(new THREE.HemisphereLight(0x93c5fd, 0x101c33, 1.35));
@@ -1628,6 +1635,13 @@
         mat.depthWrite = !isXRay;
         mat.needsUpdate = true;
       });
+      // On Stage 3 (Embouchure) or X-Ray, turn mouthpiece translucent so buzzing lips inside cup are clearly visible!
+      if (currentInstObj.mouthpieceMat) {
+        const showInsideCup = isXRay || activeStepId === 3;
+        currentInstObj.mouthpieceMat.opacity = showInsideCup ? 0.26 : 0.94;
+        currentInstObj.mouthpieceMat.depthWrite = !showInsideCup;
+        currentInstObj.mouthpieceMat.needsUpdate = true;
+      }
       if (currentInstObj.edgeWire) {
         currentInstObj.edgeWire.opacity = isXRay ? 0.55 : 0.16;
       }
@@ -1791,6 +1805,7 @@
 
       sidebar.classList.add('open');
       sidebar.setAttribute('aria-hidden', 'false');
+      applyXRayToInstrument();
       setTimeout(configureMicroCanvas, 40);
 
       indicatorObjects.forEach((obj) => {
@@ -1816,6 +1831,7 @@
       document.body.classList.remove('sidebar-open');
       sidebar.classList.remove('open');
       sidebar.setAttribute('aria-hidden', 'true');
+      applyXRayToInstrument();
 
       indicatorObjects.forEach((obj) => {
         obj.badge.classList.remove('active', 'dimmed');
@@ -2112,7 +2128,9 @@
             const tan = p.curve.getTangentAt(p.offset);
             p.mesh.position.copy(pos);
             p.mesh.lookAt(pos.clone().add(tan));
-            p.mesh.scale.setScalar(isConn ? 1.38 : 0.92);
+            const pDist = camera.position.distanceTo(pos);
+            const pZoomScale = window.REALITY_VIEWPORT ? window.REALITY_VIEWPORT.getOrbWorldScale(pDist, 1.4, 0.32, 1.0) : 1.0;
+            p.mesh.scale.setScalar((isConn ? 1.32 : 0.90) * pZoomScale);
             p.mat.opacity = activeStepId ? (isConn ? 1.0 : 0.18) : 0.92;
           });
         });
@@ -2130,15 +2148,21 @@
 
       controls.update();
 
-      // 7. Billboard 3D indicator rings & project floating HTML badges with smart anti-overlap
+      // 7. Billboard 3D indicator rings (constant screen-size scaling!) & project zoom-safe HTML badges
       const widthHalf = Math.max(1, container.clientWidth) * 0.5;
       const heightHalf = Math.max(1, container.clientHeight) * 0.5;
       const visibleBadges = [];
+      const VP = window.REALITY_VIEWPORT;
 
       indicatorObjects.forEach((obj, idx) => {
         obj.ringMesh.lookAt(camera.position);
         const isAct = activeStepId === obj.step.id;
-        const ringPulse = (isAct ? 1.42 : 1.0) + Math.sin(simTime * 3.4 + idx) * 0.14;
+        const camDist = camera.position.distanceTo(obj.anchorVec);
+        // Shrink 3D orb & ring proportionally when zooming in close so they never cover lips/valves/cochlea!
+        const orbWorldScale = VP ? VP.getOrbWorldScale(camDist, 1.55, 0.18, 1.05) : 1.0;
+        obj.orbGroup.scale.setScalar(orbWorldScale);
+
+        const ringPulse = (isAct ? 1.32 : 1.0) + Math.sin(simTime * 3.4 + idx) * 0.12;
         obj.ringMesh.scale.setScalar(ringPulse);
 
         if (showLabels) {
@@ -2148,21 +2172,24 @@
             obj.badge.style.pointerEvents = 'none';
           } else {
             const sx = tempVec.x * widthHalf + widthHalf;
-            const sy = -(tempVec.y * heightHalf) + heightHalf - 20;
+            const sy = -(tempVec.y * heightHalf) + heightHalf - 18;
+            const bm = VP ? VP.getBadgeMetrics(camDist, 1.55, isAct) : { scale: 1, opacity: 1 };
             visibleBadges.push({
               obj,
               x: sx,
               y: sy,
               origY: sy,
-              w: Math.max(116, obj.badge.offsetWidth || 126),
-              h: 28,
+              w: Math.max(106, (obj.badge.offsetWidth || 122) * bm.scale),
+              h: 26 * bm.scale,
+              scale: bm.scale,
+              opacity: bm.opacity,
               isAct
             });
           }
         }
       });
 
-      // Lightweight screen-space decluttering so nearby anatomical badges (e.g. Ear vs Nerve, Mouth vs Vocal Tract) never overlap!
+      // Lightweight screen-space decluttering so nearby anatomical badges never overlap!
       if (showLabels && visibleBadges.length > 1) {
         for (let iter = 0; iter < 5; iter++) {
           for (let i = 0; i < visibleBadges.length; i++) {
@@ -2183,10 +2210,13 @@
           }
         }
         visibleBadges.forEach((vb) => {
-          // Gently clamp vertical separation so badges stay visually tethered to their 3D orb
           const clampedY = Math.max(vb.origY - 46, Math.min(vb.origY + 46, vb.y));
           vb.obj.badge.style.left = `${vb.x}px`;
           vb.obj.badge.style.top = `${clampedY}px`;
+          vb.obj.badge.style.transform = `translate(-50%, -50%) scale(${vb.scale.toFixed(3)})`;
+          vb.obj.badge.style.opacity = activeStepId && !vb.isAct
+            ? String(Math.min(0.42, vb.opacity).toFixed(2))
+            : String(vb.opacity.toFixed(2));
           vb.obj.badge.style.visibility = 'visible';
           vb.obj.badge.style.pointerEvents = 'auto';
         });

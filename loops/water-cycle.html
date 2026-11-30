@@ -887,6 +887,7 @@
     </div>
   </div>
 
+  <script src="shared-viewport-guard.js"></script>
   <script src="water-cycle/water-cycle-data.js"></script>
   <script src="water-cycle/micro-diagrams.js"></script>
 
@@ -953,6 +954,10 @@
     controls.maxDistance = 24.0;
     controls.maxPolarAngle = Math.PI * 0.88;
     controls.update();
+
+    if (window.REALITY_VIEWPORT) {
+      window.REALITY_VIEWPORT.attach(camera, controls, renderer.domElement);
+    }
 
     // Multi-point atmospheric & solar lighting
     const hemiLight = new THREE.HemisphereLight(0x88c9ff, 0x10203a, 1.15);
@@ -2813,14 +2818,19 @@
 
       controls.update();
 
-      // 12. Billboard 3D Indicator Rings & Project 2D Node Badges
+      // 12. Billboard 3D Indicator Rings (zoom-compensated) & Project Zoom-Safe 2D Node Badges
       const widthHalf = Math.max(1, container.clientWidth) * 0.5;
       const heightHalf = Math.max(1, container.clientHeight) * 0.5;
+      const VP = window.REALITY_VIEWPORT;
 
       indicatorObjects.forEach((obj, idx) => {
         obj.ringMesh.lookAt(camera.position);
         const isAct = activeStepId === obj.step.id;
-        const ringPulse = (isAct ? 1.42 : 1.0) + Math.sin(simTime * 3.2 + idx) * 0.14;
+        const camDist = camera.position.distanceTo(obj.anchorVec);
+        const orbWorldScale = VP ? VP.getOrbWorldScale(camDist, 10.2, 0.25, 1.1) : 1.0;
+        obj.orbGroup.scale.setScalar(orbWorldScale);
+
+        const ringPulse = (isAct ? 1.35 : 1.0) + Math.sin(simTime * 3.2 + idx) * 0.12;
         obj.ringMesh.scale.setScalar(ringPulse);
 
         if (showLabels) {
@@ -2831,8 +2841,10 @@
           } else {
             const sx = tempVec.x * widthHalf + widthHalf;
             const sy = -(tempVec.y * heightHalf) + heightHalf - 22;
+            const bm = VP ? VP.getBadgeMetrics(camDist, 10.2, isAct) : { scale: 1, opacity: 1 };
             obj.badge.style.left = `${sx}px`;
             obj.badge.style.top = `${sy}px`;
+            obj.badge.style.transform = `translate(-50%, -50%) scale(${bm.scale.toFixed(3)})`;
             obj.badge.style.visibility = 'visible';
             obj.badge.style.pointerEvents = 'auto';
           }

@@ -156,8 +156,8 @@ window.WIND_INSTRUMENTS = (() => {
           instrumentMetricLabel: 'Horn Hand Roles',
           instrumentMetricVal: 'LH 3+1 Rotors · RH Inside Bell',
           anchor: [-0.07, 0.65, -0.27],
-          camPos: [-0.66, 0.78, -0.68],
-          camTarget: [0.02, 0.62, -0.22],
+          camPos: [0.42, 0.68, -0.84],
+          camTarget: [-0.02, 0.60, -0.24],
           summary:
             'The French horn splits pitch and timbre control symmetrically across both hands in a way unique among brass instruments. Your left fingers depress spatula levers that twist precision rotary valve cylinders 90° to route air through secondary tubing—or flip the entire horn onto the shorter 2.75 m B♭ side—while your cupped right hand sits physically inside the 31 cm bell to tune pitch and sculpt warmth.',
           instrumentNote:

@@ -131,6 +131,7 @@
     </div>
   </div>
 
+  <script src="shared-viewport-guard.js"></script>
   <script src="space/astronomy-data.js"></script>
   <script src="space/surface-generator.js"></script>
   <script src="space/scene-utils.js"></script>
@@ -168,6 +169,10 @@
     controls.minDistance = 3.5;
     controls.maxDistance = 560;
     controls.update();
+
+    if (window.REALITY_VIEWPORT) {
+      window.REALITY_VIEWPORT.attach(camera, controls, renderer.domElement);
+    }
 
     const freeFlight = window.SPACE_SCENE.attachFreeFlight(THREE, camera, controls);
 
