@@ -475,6 +475,49 @@
             <circle cx="272" cy="86" r="4" fill="#fbbf24" />
           </svg>
         `
+      },
+      {
+        title: "Wind Instruments",
+        href: "loops/wind-instruments.html",
+        badge: "10 Stages · 3 Brass · 3D",
+        tags: ["Acoustics", "Brass", "Auditory"],
+        description:
+          "Trace the complete 10-stage auditory-motor feedback loop of playing French Horn, Trumpet, and Trombone at true physical scale—from Boyle's law breath compression, Bernoulli lip oscillation, and nonlinear bore shock waves to cochlear hair-cell gating and cerebellar motor control.",
+        visual: `
+          <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="windLoopGrad" x1="56" y1="78" x2="304" y2="78" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="45%" stop-color="#fbbf24" />
+                <stop offset="75%" stop-color="#a78bfa" />
+                <stop offset="100%" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+            <!-- Outer closed auditory-motor feedback ellipse -->
+            <ellipse cx="180" cy="80" rx="124" ry="48" stroke="url(#windLoopGrad)" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.62" />
+            <!-- Coiled Brass Horn Motif (center-left) -->
+            <circle cx="144" cy="84" r="28" stroke="#fbbf24" stroke-width="4.5" stroke-opacity="0.88" />
+            <circle cx="144" cy="84" r="18" stroke="#f59e0b" stroke-width="2.5" stroke-opacity="0.72" />
+            <!-- Leadpipe & Mouthpiece -->
+            <path d="M 92 66 C 106 66 116 62 126 62" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" />
+            <line x1="88" y1="61" x2="88" y2="71" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+            <!-- Flared Brass Bell radiating right -->
+            <path d="M 168 92 C 186 96 202 88 214 68 L 214 114 C 202 98 186 96 168 98 Z" fill="rgba(251, 191, 36, 0.2)" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Expanding Acoustic Sound Waves -->
+            <path d="M 224 72 A 24 24 0 0 1 224 110" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+            <path d="M 238 64 A 34 34 0 0 1 238 118" stroke="#c084fc" stroke-width="1.7" stroke-linecap="round" opacity="0.72" />
+            <path d="M 252 56 A 44 44 0 0 1 252 126" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round" opacity="0.52" />
+            <!-- Spiral Cochlea & Auditory-Motor Return -->
+            <path d="M 278 86 C 285 86 289 80 288 74 C 287 67 278 65 273 70 C 269 74 271 80 276 80 C 279 80 281 77 279 75" stroke="#ec4899" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <!-- Standing Wave Accent inside coil -->
+            <path d="M 122 84 Q 133 72 144 84 T 166 84" stroke="#38bdf8" stroke-width="1.6" fill="none" opacity="0.9" />
+            <!-- Causal Stage Nodes -->
+            <circle cx="88" cy="66" r="4" fill="#38bdf8" />
+            <circle cx="144" cy="112" r="4" fill="#fbbf24" />
+            <circle cx="278" cy="76" r="4" fill="#ec4899" />
+            <circle cx="180" cy="32" r="4" fill="#34d399" />
+          </svg>
+        `
       }
     ];
 

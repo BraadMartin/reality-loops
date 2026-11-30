@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wind Instruments — Reality Loops</title>
+  <meta name="description" content="Explore the complete 10-stage physical, acoustic, anatomical, and neurological feedback loop of playing a wind instrument—from Boyle's law lung compression, Bernoulli lip oscillation, and nonlinear bore shock waves to cochlear hair-cell gating and cerebellar motor correction across French Horn, Trumpet, and Trombone.">
+  <meta property="og:title" content="Wind Instruments — Interactive 3D Base-Reality Visualization">
+  <meta property="og:description" content="Trace breath, standing pressure waves, sound radiation, cochlear mechanotransduction, and auditory-motor control across French Horn, Trumpet, and Trombone at true physical scale.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg-deep: #04070f;
+      --bg-panel: rgba(8, 14, 28, 0.86);
+      --bg-panel-solid: rgba(7, 13, 26, 0.94);
+      --border-subtle: rgba(110, 195, 255, 0.22);
+      --border-bright: rgba(110, 225, 255, 0.56);
+      --text-main: #eaf4ff;
+      --text-muted: #93adc9;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-violet: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+      --inst-accent: #fbbf24;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 42% 34%, #0d1b36 0%, #040812 68%, #02040a 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* Top Floating HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-top-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .back-home-link {
+      pointer-events: auto;
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .back-home-link:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(18, 32, 60, 0.92);
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--inst-accent);
+      box-shadow: 0 0 10px var(--inst-accent), 0 0 22px var(--inst-accent);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.78; }
+      50% { transform: scale(1.24); opacity: 1; }
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f4f9ff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* Instrument Selector Bar */
+    .instrument-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 5px 7px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .inst-pill {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .inst-pill:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(28, 46, 78, 0.88);
+      transform: translateY(-1px);
+    }
+
+    .inst-pill.active {
+      color: #ffffff;
+      background: rgba(251, 191, 36, 0.18);
+      border-color: var(--inst-accent);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.26);
+    }
+
+    .inst-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Step Nav Bar */
+    .step-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 5px 7px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-pill {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-pill:hover {
+      border-color: var(--border-bright);
+      color: #ffffff;
+      background: rgba(30, 48, 82, 0.88);
+      transform: translateY(-1px);
+    }
+
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.36);
+    }
+
+    .step-pill .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .overview-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-right: 2px;
+    }
+
+    .overview-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--border-bright);
+    }
+
+    /* Projected 3D Indicator Badges */
+    #markers-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .node-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 999px;
+      background: rgba(6, 12, 24, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      color: #f0f8ff;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.22s ease;
+    }
+
+    .node-badge:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #ffffff;
+      background: rgba(14, 28, 54, 0.96);
+      z-index: 16;
+    }
+
+    .node-badge.active {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: rgba(16, 38, 72, 0.97);
+      border-color: #ffffff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.68);
+      z-index: 18;
+    }
+
+    .node-badge.dimmed {
+      opacity: 0.38 !important;
+    }
+
+    .node-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #030712;
+      flex-shrink: 0;
+    }
+
+    /* Bottom-Left Live Note Telemetry & Hints */
+    .hud-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 470px;
+      transition: opacity 0.25s ease;
+    }
+
+    .telemetry-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .telemetry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .note-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #f8fbff;
+      font-weight: 700;
+    }
+
+    .note-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid var(--inst-accent);
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .telemetry-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .phrase-chips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .phrase-chip {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .phrase-chip:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+    }
+
+    .phrase-chip.active {
+      color: #030712;
+      background: var(--inst-accent);
+      border-color: var(--inst-accent);
+    }
+
+    .hint-pill {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: fit-content;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    /* Bottom-Right Controls Dock */
+    .controls-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 6px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+      transition: right 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.sidebar-open .controls-dock {
+      right: 476px;
+    }
+
+    .dock-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 3px;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(26, 44, 78, 0.85);
+    }
+
+    .dock-btn.active {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
+    }
+
+    .dock-btn.audio-on {
+      color: #ecfdf5;
+      background: rgba(52, 211, 153, 0.22);
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+    }
+
+    .dock-btn.tour-on {
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+    }
+
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      min-width: 32px;
+    }
+
+    .dock-slider {
+      width: 68px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Right Explanatory Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 74px;
+      right: 16px;
+      bottom: 16px;
+      width: min(444px, calc(100vw - 32px));
+      z-index: 30;
+      background: var(--bg-panel-solid);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      box-shadow: -12px 16px 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 32px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-header {
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scope-pill {
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
+      text-transform: none;
+    }
+
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #f8fbff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .sidebar-body {
+      padding: 14px 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      user-select: text;
+    }
+
+    .sidebar-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .diagram-card {
+      background: rgba(3, 8, 18, 0.9);
+      border: 1px solid rgba(110, 195, 255, 0.24);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 13px;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #micro-canvas {
+      width: 100%;
+      height: 158px;
+      border-radius: 8px;
+      background: #02060f;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      font-weight: 700;
+      color: #f0f9ff;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .instrument-callout {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-left: 3.5px solid var(--inst-accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0;
+    }
+
+    .callout-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--inst-accent);
+      margin-bottom: 4px;
+    }
+
+    .callout-text {
+      font-size: 12.6px;
+      line-height: 1.54;
+      color: #f1f5f9;
+    }
+
+    .section-heading {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      margin: 13px 0 6px;
+    }
+
+    .prose {
+      font-size: 13.1px;
+      line-height: 1.6;
+      color: #d7e6f7;
+      margin-bottom: 10px;
+    }
+
+    .mechanisms-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mechanisms-list li {
+      font-size: 12.6px;
+      line-height: 1.54;
+      color: #cfe0f5;
+      padding: 9px 11px;
+      background: rgba(15, 25, 45, 0.58);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 9px 9px 0;
+    }
+
+    .mechanisms-list strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .branch-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .branch-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 28, 52, 0.8);
+      border: 1px solid rgba(110, 195, 255, 0.28);
+      color: #e2f1ff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .branch-pill:hover {
+      background: rgba(34, 64, 108, 0.92);
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+    }
+
+    .branch-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .sidebar-footer {
+      padding: 11px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(5, 10, 20, 0.78);
+    }
+
+    .nav-step-btn {
+      appearance: none;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: rgba(30, 58, 95, 0.45);
+      color: #f0f9ff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-step-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent-cyan);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-teal);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #webgl-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #04070f;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-box {
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    @media (max-width: 1720px) {
+      body.sidebar-open .hint-pill {
+        display: none;
+      }
+      body.sidebar-open .hud-bottom-left {
+        bottom: 66px;
+        left: 16px;
+      }
+      body.sidebar-open .toast {
+        bottom: 146px;
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .hint-pill {
+        display: none;
+      }
+      body.sidebar-open .hud-bottom-left {
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.sidebar-open .controls-dock {
+        right: auto;
+        bottom: 12px;
+        left: 12px;
+        max-width: calc(100vw - 472px);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hud-bottom-left {
+        display: none;
+      }
+      .controls-dock {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+        padding: 5px 8px;
+      }
+      body.sidebar-open .controls-dock {
+        display: none;
+      }
+      .sidebar {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 60vh;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="markers-layer"></div>
+
+  <!-- Top Floating HUD -->
+  <header class="hud-top">
+    <div class="hud-top-left">
+      <a class="back-home-link" href="../index.html" title="Back to Reality Loops Catalog">&larr; Loops</a>
+      <div class="brand-card">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">Wind Instruments</div>
+          <div class="brand-sub" id="brand-sub">Lungs &rarr; Lips &rarr; Bore Acoustics &rarr; Ears &rarr; Brain &rarr; Next Note</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="instrument-bar" id="instrument-bar" aria-label="Select Wind Instrument"></nav>
+
+    <nav class="step-nav" id="step-nav-bar" aria-label="Wind Instrument Loop Stages">
+      <button class="overview-btn" id="btn-overview" title="Reset camera to full overview (Esc)">Overview</button>
+    </nav>
+  </header>
+
+  <!-- Bottom-Left Live Acoustic Telemetry & Keyboard Hints -->
+  <div class="hud-bottom-left">
+    <div class="telemetry-card">
+      <div class="telemetry-top">
+        <div class="note-readout">
+          <span class="note-badge" id="hud-note">F₃</span>
+          <span id="hud-freq">175 Hz · Partial 4</span>
+        </div>
+        <span class="telemetry-sub" id="hud-tube">L = 3.70 m · 2.4 kPa</span>
+      </div>
+      <div class="telemetry-sub" id="hud-control">Open F Side (4th Partial)</div>
+      <div class="phrase-chips" id="phrase-chips" aria-label="Select phrase note"></div>
+    </div>
+
+    <div class="hint-pill">
+      <span><span class="kbd">Drag</span> Orbit</span>
+      <span><span class="kbd">Scroll</span> Zoom</span>
+      <span><span class="kbd">1–0</span> Stage</span>
+      <span><span class="kbd">X</span> Cutaway</span>
+      <span><span class="kbd">M</span> Audio</span>
+      <span><span class="kbd">Esc</span> Reset</span>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Controls Dock -->
+  <div class="controls-dock" role="toolbar" aria-label="Simulation Controls">
+    <div class="dock-group">
+      <button class="dock-btn active" id="btn-play" title="Pause or resume simulation (Space)">Pause</button>
+      <button class="dock-btn" id="btn-tour" title="Auto-step smoothly around all 10 stages">Guided Tour</button>
+      <button class="dock-btn" id="btn-audio" title="Toggle synthesized live brass harmonics (M)">Audio: Off</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <button class="dock-btn" id="btn-xray" title="Make body and brass translucent to inspect lungs, cochlea &amp; internal standing waves (X)">Cutaway X-Ray</button>
+      <button class="dock-btn active" id="btn-waves" title="Show/hide 3D radiated acoustic wavefronts (W)">Sound Waves</button>
+      <button class="dock-btn active" id="btn-pathways" title="Show/hide glowing causal feedback pathways">Pathways</button>
+      <button class="dock-btn active" id="btn-labels" title="Show/hide floating stage badges">Labels</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <span class="dock-label" style="min-width:auto;">Speed</span>
+      <input class="dock-slider" id="slider-speed" type="range" min="0.25" max="2.0" step="0.05" value="1.0" aria-label="Simulation speed">
+      <span class="dock-label" id="lbl-speed">1.0&times;</span>
+    </div>
+  </div>
+
+  <!-- Right Explanatory Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <div>
+        <div class="step-kicker" id="sb-kicker">
+          <span id="sb-kicker-text">STAGE 01 / 10</span>
+          <span class="scope-pill" id="sb-scope">Shared Anatomy</span>
+        </div>
+        <h2 class="sidebar-title" id="sb-title">Diaphragm Drive &amp; Alveolar Air Compression</h2>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-copy-link" title="Copy direct URL to this instrument &amp; stage">Share</button>
+        <button class="icon-btn" id="btn-close-sidebar" title="Close panel &amp; zoom out (Esc)">&times;</button>
+      </div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="diagram-card">
+        <div class="diagram-caption">
+          <span id="sb-diag-title">BASE-REALITY MICRO-SIMULATION</span>
+          <span id="sb-diag-scale">SCALE: 10⁻¹⁰ m</span>
+        </div>
+        <canvas id="micro-canvas" width="384" height="158"></canvas>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Base Reality Layer</div>
+          <div class="metric-val" id="sb-layer">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Physical Scale</div>
+          <div class="metric-val" id="sb-scale">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Rate / Driving Force</div>
+          <div class="metric-val" id="sb-rate">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label" id="sb-inst-metric-label">Instrument Spec</div>
+          <div class="metric-val" id="sb-inst-metric-val">—</div>
+        </div>
+      </div>
+
+      <div class="section-heading">What Is Happening</div>
+      <p class="prose" id="sb-summary"></p>
+
+      <div class="instrument-callout" id="sb-inst-callout">
+        <div class="callout-kicker" id="sb-callout-kicker">FRENCH HORN SPECIFICS</div>
+        <p class="callout-text" id="sb-callout-text"></p>
+      </div>
+
+      <div class="section-heading">At Base Reality (Quantum &rarr; Molecular &rarr; Cellular &rarr; Continuum)</div>
+      <ul class="mechanisms-list" id="sb-details"></ul>
+
+      <div class="section-heading">Next in the Feedback Loop</div>
+      <div class="branch-pills" id="sb-branches"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="nav-step-btn" id="btn-prev-step">&larr; Previous</button>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);" id="sb-footer-idx">1 of 10</span>
+      <button class="nav-step-btn" id="btn-next-step">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast">Deep link copied to clipboard</div>
+
+  <div id="webgl-error">
+    <div class="error-box">
+      <h3 style="margin-bottom: 8px; color: #fb7185;">WebGL Initialization Notice</h3>
+      <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5;" id="webgl-error-msg">
+        Your browser could not initialize a 3D WebGL context. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modular Wind Instruments Scripts -->
+  <script src="wind-instruments/wind-shared-stages.js"></script>
+  <script src="wind-instruments/instrument-registry.js"></script>
+  <script src="wind-instruments/micro-diagrams.js"></script>
+  <script src="wind-instruments/instrument-builders.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const { ANATOMY, resolveStagesForInstrument } = window.WIND_SHARED_STAGES;
+    const { INSTRUMENTS, getInstrument } = window.WIND_INSTRUMENTS;
+    const DIAGRAMS = window.WIND_DIAGRAMS;
+    const BUILDERS = window.WIND_BUILDERS;
+
+    // =========================================================================
+    // 1. THREE.JS SCENE, RENDERER, STUDIO LIGHTING & METRIC SCALE FLOOR
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const markersLayer = document.getElementById('markers-layer');
+
+    let renderer, scene, camera, controls;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(
+        Math.max(1, container.clientWidth || window.innerWidth),
+        Math.max(1, container.clientHeight || window.innerHeight)
+      );
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      container.appendChild(renderer.domElement);
+    } catch (err) {
+      document.getElementById('webgl-error-msg').textContent = err.message || String(err);
+      document.getElementById('webgl-error').style.display = 'flex';
+      throw err;
+    }
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040812, 0.14);
+
+    camera = new THREE.PerspectiveCamera(
+      42,
+      Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
+      0.03,
+      40
+    );
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 0.28;
+    controls.maxDistance = 5.5;
+    controls.maxPolarAngle = Math.PI * 0.88;
+
+    // Studio & warm metallic reflection lighting (makes brass gleam realistically!)
+    scene.add(new THREE.HemisphereLight(0x93c5fd, 0x101c33, 1.35));
+
+    const keyLight = new THREE.DirectionalLight(0xfff5dc, 2.8);
+    keyLight.position.set(2.4, 3.2, -2.2);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x60a5fa, 1.6);
+    fillLight.position.set(-2.6, 2.0, -1.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xc084fc, 1.5);
+    rimLight.position.set(1.2, 2.2, 2.8);
+    scene.add(rimLight);
+
+    const brassBounceLight = new THREE.PointLight(0xfbbf24, 1.6, 2.8);
+    brassBounceLight.position.set(0.15, 0.55, -0.65);
+    scene.add(brassBounceLight);
+
+    // Subtle 10 cm Architectural Metric Grid Floor (1.0 unit = 1.0 m!)
+    const gridHelper = new THREE.GridHelper(3.6, 36, 0x1e3a5f, 0x0b1629);
+    gridHelper.position.y = -0.02;
+    scene.add(gridHelper);
+
+    // Subtle 1-meter physical reference ring on floor beneath musician
+    const scaleRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.495, 0.502, 64),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+    );
+    scaleRing.rotation.x = -Math.PI * 0.5;
+    scaleRing.position.y = -0.018;
+    scene.add(scaleRing);
+
+    // =========================================================================
+    // 2. SHARED ANATOMICAL MUSICIAN (ALWAYS PRESENT, DYNAMICALLY RE-POSED!)
+    // =========================================================================
+    const musician = BUILDERS.buildMusician(THREE, ANATOMY);
+    scene.add(musician.root);
+
+    // =========================================================================
+    // 3. OPTIONAL WEB AUDIO API PHYSICAL BRASS HARMONIC SYNTHESIZER (OFF BY DEFAULT)
+    // =========================================================================
+    let audioCtx = null;
+    let audioMaster = null;
+    let audioOscs = [];
+    let audioFilter = null;
+    let isAudioOn = false;
+
+    function ensureAudioEngine() {
+      if (audioCtx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+      audioMaster = audioCtx.createGain();
+      audioMaster.gain.value = 0.0;
+
+      audioFilter = audioCtx.createBiquadFilter();
+      audioFilter.type = 'lowpass';
+      audioFilter.frequency.value = 1100;
+      audioFilter.Q.value = 1.6;
+
+      // 4-harmonic additive + sawtooth brass blend
+      const specs = [
+        { type: 'sawtooth', mult: 1.0, gain: 0.34 },
+        { type: 'triangle', mult: 1.0, gain: 0.38 },
+        { type: 'sine', mult: 2.0, gain: 0.18 },
+        { type: 'sine', mult: 3.0, gain: 0.10 }
+      ];
+      specs.forEach((sp) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = sp.type;
+        osc.frequency.value = 220 * sp.mult;
+        g.gain.value = sp.gain;
+        osc.connect(g);
+        g.connect(audioFilter);
+        osc.start();
+        audioOscs.push({ osc, mult: sp.mult, gain: g });
+      });
+
+      audioFilter.connect(audioMaster);
+      audioMaster.connect(audioCtx.destination);
+      return true;
+    }
+
+    function updateSynthForNote(inst, note, triggerAttack = false) {
+      if (!isAudioOn || !audioCtx || !note) return;
+      const now = audioCtx.currentTime;
+      const freq = note.freqHz || 220;
+      // Smooth pitch glide on trombone, crisp step on valved brass!
+      const glide = inst.mechanismType === 'telescopic-slide' ? 0.09 : 0.025;
+      audioOscs.forEach((o) => {
+        o.osc.frequency.cancelScheduledValues(now);
+        o.osc.frequency.setTargetAtTime(freq * o.mult, now, glide);
+      });
+
+      // Instrument-specific bell cutoff brightness!
+      const baseCut = inst.id === 'trumpet' ? 2400 : inst.id === 'trombone' ? 1350 : 920;
+      const targetCut = Math.min(5500, baseCut + (note.partial || 4) * 160);
+      audioFilter.frequency.cancelScheduledValues(now);
+      if (triggerAttack) {
+        audioFilter.frequency.setValueAtTime(baseCut * 0.65, now);
+        audioFilter.frequency.exponentialRampToValueAtTime(targetCut, now + 0.075);
+        audioMaster.gain.cancelScheduledValues(now);
+        audioMaster.gain.setValueAtTime(0.03, now);
+        audioMaster.gain.linearRampToValueAtTime(0.11, now + 0.045);
+      } else {
+        audioFilter.frequency.setTargetAtTime(targetCut, now, 0.06);
+        audioMaster.gain.setTargetAtTime(0.10, now, 0.05);
+      }
+    }
+
+    function setAudioState(on) {
+      if (on) {
+        if (!ensureAudioEngine()) {
+          showToast('Web Audio API is unavailable in this browser');
+          return;
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isAudioOn = true;
+        updateSynthForNote(currentInst, currentNote, true);
+      } else {
+        isAudioOn = false;
+        if (audioMaster && audioCtx) {
+          audioMaster.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.04);
+        }
+      }
+      const btn = document.getElementById('btn-audio');
+      btn.textContent = isAudioOn ? 'Audio: On' : 'Audio: Off';
+      btn.classList.toggle('audio-on', isAudioOn);
+    }
+
+    // =========================================================================
+    // 4. DYNAMIC SCENE GROUPS (INSTRUMENT, SOUND WAVES, PATHWAYS, STAGE ORBS)
+    // =========================================================================
+    const instrumentSlot = new THREE.Group();
+    scene.add(instrumentSlot);
+
+    const soundWavesGroup = new THREE.Group();
+    scene.add(soundWavesGroup);
+
+    const pathwaysGroup = new THREE.Group();
+    scene.add(pathwaysGroup);
+
+    const orbsGroup = new THREE.Group();
+    scene.add(orbsGroup);
+
+    let currentInst = null;
+    let currentInstObj = null;
+    let currentStages = [];
+    let currentNoteIdx = 0;
+    let currentNote = null;
+    let noteTimer = 0;
+    let pinnedNoteIdx = null; // If user clicks a phrase chip, hold that note briefly or lock until clicked again
+
+    let activeStepId = null;
+    let isPlaying = true;
+    let simSpeed = 1.0;
+    let isXRay = false;
+    let showWaves = true;
+    let showPathways = true;
+    let showLabels = true;
+    let camTransition = null;
+    let tourTimer = null;
+
+    let clickableOrbs = [];
+    let indicatorObjects = [];
+    let pathwayVisuals = [];
+    let soundWaveRings = [];
+    let earWavePulses = [];
+    let boneCondPulses = [];
+
+    // Build 3D expanding acoustic wavefronts, room bounce arc & bone conduction rays for current instrument
+    function rebuildSoundWaveField(inst, instObj) {
+      while (soundWavesGroup.children.length) {
+        soundWavesGroup.remove(soundWavesGroup.children[0]);
+      }
+      soundWaveRings = [];
+      earWavePulses = [];
+      boneCondPulses = [];
+
+      const bellOrigin = instObj.bellOrigin.clone();
+      const bellNormal = instObj.bellNormal.clone().normalize();
+      const bellR = instObj.bellRadius;
+      const orientQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), bellNormal);
+
+      // 6 Expanding 3D Compression Wavefront Rings propagating out of the bell!
+      for (let i = 0; i < 6; i++) {
+        const ringGeo = new THREE.TorusGeometry(bellR * 0.92, 0.0032, 8, 36);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xa78bfa,
+          transparent: true,
+          opacity: 0.65,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.quaternion.copy(orientQ);
+        soundWavesGroup.add(ring);
+        soundWaveRings.push({
+          mesh: ring,
+          mat: ringMat,
+          offset: i / 6,
+          origin: bellOrigin,
+          normal: bellNormal
+        });
+      }
+
+      // Acoustic Rays traveling from Bell -> BOTH Left & Right Ears (Direct Diffraction + Room Reflection!)
+      const leftEar = new THREE.Vector3(...ANATOMY.leftEar);
+      const rightEar = new THREE.Vector3(...ANATOMY.rightEar);
+
+      let earCurves = [];
+      if (inst.id === 'french-horn') {
+        // Backward-right reflection off rear acoustic surface curving cleanly back to BOTH ears!
+        const bouncePt = bellOrigin.clone().addScaledVector(bellNormal, 0.36);
+        // Subtle holographic acoustic reflector arc behind-right of player
+        const reflGeo = new THREE.RingGeometry(0.08, 0.16, 24);
+        const reflMat = new THREE.MeshBasicMaterial({
+          color: 0xa78bfa,
+          transparent: true,
+          opacity: 0.16,
+          side: THREE.DoubleSide
+        });
+        const refl = new THREE.Mesh(reflGeo, reflMat);
+        refl.position.copy(bouncePt);
+        refl.lookAt(rightEar);
+        soundWavesGroup.add(refl);
+
+        earCurves = [
+          new THREE.CatmullRomCurve3([bellOrigin, bouncePt, new THREE.Vector3(0.32, 0.78, 0.14), rightEar]),
+          new THREE.CatmullRomCurve3([bellOrigin, new THREE.Vector3(0.18, 0.72, 0.16), new THREE.Vector3(-0.08, 0.84, 0.14), leftEar])
+        ];
+      } else if (inst.id === 'trombone') {
+        // Intense left-ear near-field curve + diffracted right-ear wrap
+        earCurves = [
+          new THREE.CatmullRomCurve3([bellOrigin, new THREE.Vector3(-0.24, 0.90, -0.26), new THREE.Vector3(-0.18, 0.91, -0.04), leftEar]),
+          new THREE.CatmullRomCurve3([bellOrigin, new THREE.Vector3(0.08, 0.94, -0.34), new THREE.Vector3(0.16, 0.92, -0.10), rightEar])
+        ];
+      } else {
+        // Trumpet: Forward beam diffracting symmetrically back around head to both ears!
+        earCurves = [
+          new THREE.CatmullRomCurve3([bellOrigin, new THREE.Vector3(0.22, 0.85, -0.42), new THREE.Vector3(0.20, 0.90, -0.14), rightEar]),
+          new THREE.CatmullRomCurve3([bellOrigin, new THREE.Vector3(-0.22, 0.85, -0.42), new THREE.Vector3(-0.20, 0.90, -0.14), leftEar])
+        ];
+      }
+
+      const pulseGeo = new THREE.SphereGeometry(0.008, 8, 8);
+      earCurves.forEach((curve) => {
+        const linePts = curve.getPoints(28);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+        soundWavesGroup.add(
+          new THREE.Line(
+            lineGeo,
+            new THREE.LineBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.34 })
+          )
+        );
+        for (let p = 0; p < 3; p++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: 0xe9d5ff,
+            transparent: true,
+            opacity: 0.9,
+            blending: THREE.AdditiveBlending
+          });
+          const m = new THREE.Mesh(pulseGeo, mat);
+          soundWavesGroup.add(m);
+          earWavePulses.push({ mesh: m, curve, offset: p / 3, speed: 0.58 });
+        }
+      });
+
+      // Bone-Conduction Acoustic Pulses: Mouthpiece -> Maxilla/Skull -> Both Cochleas!
+      const mouthVec = new THREE.Vector3(...ANATOMY.mouth);
+      [ANATOMY.leftCochlea, ANATOMY.rightCochlea].forEach((cArr) => {
+        const cVec = new THREE.Vector3(...cArr);
+        const mid = mouthVec.clone().lerp(cVec, 0.5);
+        mid.y += 0.015;
+        const bcCurve = new THREE.CatmullRomCurve3([mouthVec, mid, cVec]);
+        soundWavesGroup.add(
+          new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(bcCurve.getPoints(16)),
+            new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.32 })
+          )
+        );
+        for (let b = 0; b < 2; b++) {
+          const bm = new THREE.Mesh(
+            new THREE.SphereGeometry(0.005, 8, 6),
+            new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.88 })
+          );
+          soundWavesGroup.add(bm);
+          boneCondPulses.push({ mesh: bm, curve: bcCurve, offset: b * 0.5, speed: 0.95 });
+        }
+      });
+
+      soundWavesGroup.visible = showWaves;
+    }
+
+    // Build 10-Stage Causal Loop Pathways & 3D Indicator Orbs + Floating HTML Badges
+    function rebuildPathwaysAndNodes(inst, stages) {
+      while (pathwaysGroup.children.length) pathwaysGroup.remove(pathwaysGroup.children[0]);
+      while (orbsGroup.children.length) orbsGroup.remove(orbsGroup.children[0]);
+      markersLayer.innerHTML = '';
+
+      pathwayVisuals = [];
+      clickableOrbs = [];
+      indicatorObjects = [];
+
+      // Rebuild Step Nav Pills
+      const stepNavBar = document.getElementById('step-nav-bar');
+      stepNavBar.querySelectorAll('.step-pill').forEach((el) => el.remove());
+
+      const coneGeo = new THREE.ConeGeometry(0.0085, 0.024, 8);
+      coneGeo.rotateX(Math.PI * 0.5);
+
+      const pwMap = inst.pathwayPoints || {};
+      const pairs = [
+        [1, 2], [2, 3], [3, 4], [4, 5], [5, 6],
+        [6, 7], [7, 8], [8, 9], [9, 10], [10, 1]
+      ];
+
+      pairs.forEach(([fromId, toId]) => {
+        const key = `${fromId}-${toId}`;
+        const rawPts = pwMap[key];
+        if (!rawPts) return;
+        const fromStage = stages.find((s) => s.id === fromId);
+        const colHex = fromStage ? fromStage.hex : 0x38bdf8;
+        const curve = new THREE.CatmullRomCurve3(rawPts.map((p) => new THREE.Vector3(...p)));
+
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: colHex,
+          transparent: true,
+          opacity: 0.34
+        });
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.0024, 6, false), tubeMat);
+        pathwaysGroup.add(tube);
+
+        const pulses = [];
+        for (let p = 0; p < 3; p++) {
+          const pMat = new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.95 });
+          const arrow = new THREE.Mesh(coneGeo, pMat);
+          pathwaysGroup.add(arrow);
+          pulses.push({ mesh: arrow, mat: pMat, curve, offset: p / 3, speed: 0.34 });
+        }
+        pathwayVisuals.push({ from: fromId, to: toId, tubeMat, baseOpacity: 0.34, pulses });
+      });
+
+      pathwaysGroup.visible = showPathways;
+
+      // Build Clickable 3D Stage Orbs + Rings + Floating 2D Badges + Top HUD Pills
+      stages.forEach((step) => {
+        const anchorVec = new THREE.Vector3(...step.anchor);
+        const orbGroup = new THREE.Group();
+        orbGroup.position.copy(anchorVec);
+        orbsGroup.add(orbGroup);
+
+        const coreMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.015, 16, 14),
+          new THREE.MeshBasicMaterial({ color: step.hex })
+        );
+        coreMesh.userData = { stepId: step.id };
+        orbGroup.add(coreMesh);
+        clickableOrbs.push(coreMesh);
+
+        const ringMesh = new THREE.Mesh(
+          new THREE.RingGeometry(0.020, 0.027, 24),
+          new THREE.MeshBasicMaterial({
+            color: step.hex,
+            transparent: true,
+            opacity: 0.78,
+            side: THREE.DoubleSide
+          })
+        );
+        orbGroup.add(ringMesh);
+
+        const badge = document.createElement('button');
+        badge.className = 'node-badge';
+        badge.innerHTML = `<span class="node-num" style="background:${step.color}">${step.id}</span><span>${step.shortLabel}</span>`;
+        badge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopGuidedTour();
+          selectStep(step.id, true);
+        });
+        markersLayer.appendChild(badge);
+
+        const pill = document.createElement('button');
+        pill.className = 'step-pill';
+        pill.innerHTML = `<span class="dot" style="background:${step.color}"></span>${step.id}`;
+        pill.title = `${step.id}. ${step.title}`;
+        pill.addEventListener('click', () => {
+          stopGuidedTour();
+          selectStep(step.id, true);
+        });
+        stepNavBar.appendChild(pill);
+
+        indicatorObjects.push({ step, anchorVec, orbGroup, coreMesh, ringMesh, badge, pill });
+      });
+    }
+
+    // =========================================================================
+    // 5. LOAD & SWITCH WIND INSTRUMENTS SEAMLESSLY
+    // =========================================================================
+    const instrumentBar = document.getElementById('instrument-bar');
+    const instButtons = {};
+
+    INSTRUMENTS.forEach((inst) => {
+      const btn = document.createElement('button');
+      btn.className = 'inst-pill';
+      btn.innerHTML = `<span class="inst-dot" style="background:${inst.accent}"></span>${inst.name}`;
+      btn.title = `${inst.fullName} — ${inst.shortSubtitle}`;
+      btn.addEventListener('click', () => loadInstrument(inst.id, true));
+      instrumentBar.appendChild(btn);
+      instButtons[inst.id] = btn;
+    });
+
+    function rebuildPhraseChips(inst) {
+      const chipsWrap = document.getElementById('phrase-chips');
+      chipsWrap.innerHTML = '';
+      inst.phrase.forEach((n, idx) => {
+        const chip = document.createElement('button');
+        chip.className = 'phrase-chip';
+        chip.textContent = n.concert;
+        chip.title = `Hold note ${n.concert} (${Math.round(n.freqHz)} Hz · ${n.controlLabel}) — click again to auto-cycle`;
+        chip.addEventListener('click', () => {
+          if (pinnedNoteIdx === idx) {
+            pinnedNoteIdx = null;
+            showToast('Resumed automatic phrase cycle');
+          } else {
+            pinnedNoteIdx = idx;
+            currentNoteIdx = idx;
+            currentNote = inst.phrase[idx];
+            updateTelemetryHUD();
+            updateSynthForNote(inst, currentNote, true);
+            showToast(`Inspecting ${n.concert} (${n.controlLabel}) — click again to resume`);
+          }
+          syncPhraseChipHighlight();
+        });
+        chipsWrap.appendChild(chip);
+      });
+      syncPhraseChipHighlight();
+    }
+
+    function syncPhraseChipHighlight() {
+      const chips = document.querySelectorAll('.phrase-chip');
+      chips.forEach((c, idx) => c.classList.toggle('active', idx === currentNoteIdx));
+    }
+
+    function updateTelemetryHUD() {
+      if (!currentInst || !currentNote) return;
+      document.getElementById('hud-note').textContent = currentNote.concert;
+      document.getElementById('hud-freq').textContent = `${Math.round(currentNote.freqHz)} Hz · Partial ${currentNote.partial}`;
+      document.getElementById('hud-tube').textContent = `L = ${currentNote.tubeLengthM.toFixed(2)} m · ${currentNote.pressureKPa.toFixed(1)} kPa`;
+      document.getElementById('hud-control').textContent = currentNote.controlLabel;
+      syncPhraseChipHighlight();
+    }
+
+    function applyXRayToInstrument() {
+      if (!currentInstObj) return;
+      currentInstObj.brassMaterials.forEach((mat) => {
+        mat.opacity = isXRay ? 0.22 : 0.96;
+        mat.depthWrite = !isXRay;
+        mat.needsUpdate = true;
+      });
+      if (currentInstObj.edgeWire) {
+        currentInstObj.edgeWire.opacity = isXRay ? 0.55 : 0.16;
+      }
+      musician.setXRay(isXRay);
+    }
+
+    function loadInstrument(instId, updateHistory = true) {
+      const inst = getInstrument(instId);
+      currentInst = inst;
+      pinnedNoteIdx = null;
+      currentNoteIdx = 0;
+      noteTimer = 0;
+      currentNote = inst.phrase[0];
+
+      // Update CSS accent variable
+      document.documentElement.style.setProperty('--inst-accent', inst.accent);
+      document.getElementById('brand-sub').textContent = `${inst.fullName} · ${inst.shortSubtitle}`;
+
+      Object.keys(instButtons).forEach((id) => {
+        instButtons[id].classList.toggle('active', id === inst.id);
+      });
+
+      // Clear previous 3D instrument mesh & build new true-to-scale instrument
+      while (instrumentSlot.children.length) instrumentSlot.remove(instrumentSlot.children[0]);
+      currentInstObj = BUILDERS.buildInstrument(THREE, inst, ANATOMY);
+      instrumentSlot.add(currentInstObj.root);
+      applyXRayToInstrument();
+
+      // Resolve merged shared + instrument-specific 10 stages
+      currentStages = resolveStagesForInstrument(inst);
+
+      // Rebuild sound field, causal pathways & 3D stage orbs
+      rebuildSoundWaveField(inst, currentInstObj);
+      rebuildPathwaysAndNodes(inst, currentStages);
+      rebuildPhraseChips(inst);
+      updateTelemetryHUD();
+
+      // Immediately snap IK arms & instrument animation for frame 0
+      currentInstObj.update(currentNote, 0, 0.05, musician, isXRay);
+      updateSynthForNote(inst, currentNote, true);
+
+      // Keep active step open (refreshing sidebar & camera for new instrument!) or frame overview
+      if (activeStepId) {
+        selectStep(activeStepId, updateHistory);
+      } else {
+        camTransition = {
+          startPos: camera.position.clone(),
+          endPos: new THREE.Vector3(...inst.overviewCam.pos),
+          startTarget: controls.target.clone(),
+          endTarget: new THREE.Vector3(...inst.overviewCam.target),
+          progress: 0
+        };
+        if (updateHistory) syncUrlState(inst.id, null);
+      }
+    }
+
+    // =========================================================================
+    // 6. SIDEBAR, MICRO-CANVAS DPR, CAMERA CHOREOGRAPHY & DEEP LINKING
+    // =========================================================================
+    const sidebar = document.getElementById('sidebar');
+    const microCanvas = document.getElementById('micro-canvas');
+    const mCtx = microCanvas.getContext('2d');
+    let MICRO_W = 384;
+    let MICRO_H = 158;
+
+    function configureMicroCanvas() {
+      const rect = microCanvas.getBoundingClientRect();
+      const cssW = Math.max(240, Math.round(rect.width || 384));
+      const cssH = Math.max(130, Math.round(rect.height || 158));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      MICRO_W = cssW;
+      MICRO_H = cssH;
+      microCanvas.width = Math.round(cssW * dpr);
+      microCanvas.height = Math.round(cssH * dpr);
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    configureMicroCanvas();
+
+    function syncUrlState(instId, stepId) {
+      try {
+        const url = new URL(window.location.href);
+        if (instId) url.searchParams.set('instrument', instId);
+        if (stepId) {
+          url.searchParams.set('step', String(stepId));
+          url.hash = `step-${stepId}`;
+        } else {
+          url.searchParams.delete('step');
+          url.hash = '';
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {
+        if (stepId) window.location.hash = `step-${stepId}`;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function selectStep(stepId, updateHistory = true) {
+      const step = currentStages.find((s) => s.id === stepId);
+      if (!step) return;
+
+      activeStepId = step.id;
+      document.body.classList.add('sidebar-open');
+
+      const kickerText = document.getElementById('sb-kicker-text');
+      kickerText.textContent = `STAGE ${String(step.id).padStart(2, '0')} / ${currentStages.length} · ${step.phaseGroup}`;
+      kickerText.style.color = step.color;
+      document.getElementById('sb-scope').textContent = step.sharedScope;
+      document.getElementById('sb-title').textContent = step.title;
+      document.getElementById('sb-diag-title').textContent = step.diagTitle;
+      document.getElementById('sb-diag-scale').textContent = step.diagScale;
+      document.getElementById('sb-layer').textContent = step.layer;
+      document.getElementById('sb-scale').textContent = step.scale;
+      document.getElementById('sb-rate').textContent = step.rate;
+      document.getElementById('sb-inst-metric-label').textContent = step.instrumentMetricLabel;
+      document.getElementById('sb-inst-metric-val').textContent = step.instrumentMetricVal;
+      document.getElementById('sb-summary').textContent = step.summary;
+      document.getElementById('sb-footer-idx').textContent = `${step.id} of ${currentStages.length}`;
+
+      // Instrument-Specific Callout Box
+      const callout = document.getElementById('sb-inst-callout');
+      if (step.instrumentNote) {
+        callout.style.display = 'block';
+        document.getElementById('sb-callout-kicker').textContent = `${currentInst.name.toUpperCase()} — UNIQUE MECHANICS & ACOUSTICS`;
+        document.getElementById('sb-callout-text').textContent = step.instrumentNote;
+      } else {
+        callout.style.display = 'none';
+      }
+
+      // Base-Reality Bullet List
+      const sbDetails = document.getElementById('sb-details');
+      sbDetails.innerHTML = '';
+      step.details.forEach((html) => {
+        const li = document.createElement('li');
+        li.style.borderLeftColor = step.color;
+        li.innerHTML = html;
+        sbDetails.appendChild(li);
+      });
+
+      // Next Causal Flow Jump Pills
+      const sbBranches = document.getElementById('sb-branches');
+      sbBranches.innerHTML = '';
+      (step.nextIds || []).forEach((nid) => {
+        const target = currentStages.find((s) => s.id === nid);
+        if (!target) return;
+        const btn = document.createElement('button');
+        btn.className = 'branch-pill';
+        btn.innerHTML = `<span class="branch-dot" style="background:${target.color}"></span>${target.id}. ${target.shortLabel} &rarr;`;
+        btn.addEventListener('click', () => {
+          stopGuidedTour();
+          selectStep(target.id, true);
+        });
+        sbBranches.appendChild(btn);
+      });
+
+      sidebar.classList.add('open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      setTimeout(configureMicroCanvas, 40);
+
+      indicatorObjects.forEach((obj) => {
+        const isAct = obj.step.id === step.id;
+        obj.badge.classList.toggle('active', isAct);
+        obj.badge.classList.toggle('dimmed', !isAct);
+        obj.pill.classList.toggle('active', isAct);
+      });
+
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...step.camPos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...step.camTarget),
+        progress: 0
+      };
+
+      if (updateHistory) syncUrlState(currentInst.id, step.id);
+    }
+
+    function clearSelection(updateHistory = true) {
+      activeStepId = null;
+      document.body.classList.remove('sidebar-open');
+      sidebar.classList.remove('open');
+      sidebar.setAttribute('aria-hidden', 'true');
+
+      indicatorObjects.forEach((obj) => {
+        obj.badge.classList.remove('active', 'dimmed');
+        obj.pill.classList.remove('active');
+      });
+
+      if (currentInst) {
+        camTransition = {
+          startPos: camera.position.clone(),
+          endPos: new THREE.Vector3(...currentInst.overviewCam.pos),
+          startTarget: controls.target.clone(),
+          endTarget: new THREE.Vector3(...currentInst.overviewCam.target),
+          progress: 0
+        };
+      }
+
+      if (updateHistory) syncUrlState(currentInst ? currentInst.id : null, null);
+    }
+
+    // Guided Tour
+    const btnTour = document.getElementById('btn-tour');
+    function stopGuidedTour() {
+      if (tourTimer) {
+        clearInterval(tourTimer);
+        tourTimer = null;
+      }
+      btnTour.classList.remove('tour-on');
+      btnTour.textContent = 'Guided Tour';
+    }
+    function startGuidedTour() {
+      stopGuidedTour();
+      btnTour.classList.add('tour-on');
+      btnTour.textContent = 'Stop Tour';
+      if (!activeStepId) selectStep(1, true);
+      tourTimer = setInterval(() => {
+        const next = !activeStepId || activeStepId >= currentStages.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      }, 6800);
+    }
+
+    // =========================================================================
+    // 7. POINTER RAYCASTING, DOCK CONTROLS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      camTransition = null;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableOrbs, false);
+      if (hits.length > 0 && hits[0].object.userData.stepId) {
+        stopGuidedTour();
+        selectStep(hits[0].object.userData.stepId, true);
+      }
+    });
+
+    // Dock Buttons
+    const btnPlay = document.getElementById('btn-play');
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      btnPlay.classList.toggle('active', isPlaying);
+      if (!isPlaying && isAudioOn) setAudioState(false);
+    });
+
+    btnTour.addEventListener('click', () => {
+      if (tourTimer) stopGuidedTour();
+      else startGuidedTour();
+    });
+
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      setAudioState(!isAudioOn);
+    });
+
+    const btnXRay = document.getElementById('btn-xray');
+    function setXRayMode(on) {
+      isXRay = on;
+      btnXRay.classList.toggle('active', isXRay);
+      applyXRayToInstrument();
+    }
+    btnXRay.addEventListener('click', () => setXRayMode(!isXRay));
+
+    const btnWaves = document.getElementById('btn-waves');
+    btnWaves.addEventListener('click', () => {
+      showWaves = !showWaves;
+      btnWaves.classList.toggle('active', showWaves);
+      soundWavesGroup.visible = showWaves;
+    });
+
+    const btnPathways = document.getElementById('btn-pathways');
+    btnPathways.addEventListener('click', () => {
+      showPathways = !showPathways;
+      btnPathways.classList.toggle('active', showPathways);
+      pathwaysGroup.visible = showPathways;
+    });
+
+    const btnLabels = document.getElementById('btn-labels');
+    btnLabels.addEventListener('click', () => {
+      showLabels = !showLabels;
+      btnLabels.classList.toggle('active', showLabels);
+      markersLayer.style.display = showLabels ? 'block' : 'none';
+    });
+
+    const sliderSpeed = document.getElementById('slider-speed');
+    const lblSpeed = document.getElementById('lbl-speed');
+    sliderSpeed.addEventListener('input', () => {
+      simSpeed = parseFloat(sliderSpeed.value);
+      lblSpeed.textContent = `${simSpeed.toFixed(1)}×`;
+    });
+
+    document.getElementById('btn-overview').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-close-sidebar').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-prev-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const prev = !activeStepId || activeStepId === 1 ? currentStages.length : activeStepId - 1;
+      selectStep(prev, true);
+    });
+    document.getElementById('btn-next-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const next = !activeStepId || activeStepId === currentStages.length ? 1 : activeStepId + 1;
+      selectStep(next, true);
+    });
+
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast(`Copied link for ${currentInst.name} · Stage ${activeStepId}`);
+      } catch (_) {
+        showToast(`Share URL: ?instrument=${currentInst.id}&step=${activeStepId}`);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        stopGuidedTour();
+        clearSelection(true);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        btnPlay.click();
+      } else if (e.key === 'x' || e.key === 'X') {
+        setXRayMode(!isXRay);
+      } else if (e.key === 'w' || e.key === 'W') {
+        btnWaves.click();
+      } else if (e.key === 'm' || e.key === 'M') {
+        setAudioState(!isAudioOn);
+      } else if (e.key >= '1' && e.key <= '9') {
+        stopGuidedTour();
+        selectStep(Number(e.key), true);
+      } else if (e.key === '0') {
+        stopGuidedTour();
+        selectStep(10, true);
+      } else if (e.key === 'ArrowRight') {
+        stopGuidedTour();
+        const next = !activeStepId || activeStepId === currentStages.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      } else if (e.key === 'ArrowLeft') {
+        stopGuidedTour();
+        const prev = !activeStepId || activeStepId === 1 ? currentStages.length : activeStepId - 1;
+        selectStep(prev, true);
+      }
+    });
+
+    // Initial URL Deep-Link Parsing (?instrument=trumpet&step=4)
+    function initFromUrl() {
+      let initInstId = INSTRUMENTS[0].id;
+      let initStep = null;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qInst = params.get('instrument');
+        if (qInst && INSTRUMENTS.some((i) => i.id === qInst)) initInstId = qInst;
+        const qStep = Number(params.get('step'));
+        if (qStep >= 1 && qStep <= 10) initStep = qStep;
+      } catch (_) {}
+      if (!initStep) {
+        const m = window.location.hash.match(/step-(\d+)/);
+        if (m) {
+          const n = Number(m[1]);
+          if (n >= 1 && n <= 10) initStep = n;
+        }
+      }
+
+      const inst = getInstrument(initInstId);
+      camera.position.set(...inst.overviewCam.pos);
+      controls.target.set(...inst.overviewCam.target);
+      controls.update();
+
+      loadInstrument(initInstId, false);
+      if (initStep) {
+        const st = currentStages.find((s) => s.id === initStep);
+        if (st) {
+          camera.position.set(...st.camPos);
+          controls.target.set(...st.camTarget);
+          controls.update();
+          selectStep(initStep, false);
+        }
+      }
+    }
+    initFromUrl();
+
+    // =========================================================================
+    // 8. RESIZE HANDLER & MAIN ANIMATION LOOP
+    // =========================================================================
+    function handleResize() {
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      configureMicroCanvas();
+    }
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(container);
+    }
+
+    const clock = new THREE.Clock();
+    const tempVec = new THREE.Vector3();
+    let simTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = isPlaying ? rawDt * simSpeed : 0;
+      simTime += dt;
+
+      // 1. Advance live musical phrase automatically unless a specific note chip is pinned
+      if (dt > 0 && currentInst && pinnedNoteIdx === null) {
+        noteTimer += dt;
+        const dur = (currentNote && currentNote.duration) || 1.5;
+        if (noteTimer >= dur) {
+          noteTimer = 0;
+          currentNoteIdx = (currentNoteIdx + 1) % currentInst.phrase.length;
+          currentNote = currentInst.phrase[currentNoteIdx];
+          updateTelemetryHUD();
+          updateSynthForNote(currentInst, currentNote, true);
+        }
+      }
+
+      // 2. Animate shared musician anatomy (breathing, diaphragm, tongue, lips, ears, brain)
+      if (currentInst && currentNote) {
+        musician.updateAnatomy(currentNote, simTime, dt, currentInst.specs.headTiltX || 0.08);
+      }
+
+      // 3. Animate active brass instrument (rotors/pistons/slide, standing waves, IK arms)
+      if (currentInstObj && currentNote) {
+        currentInstObj.update(currentNote, simTime, dt, musician, isXRay);
+      }
+
+      // 4. Animate 3D expanding acoustic wavefronts, ear-bound rays & bone conduction
+      if (showWaves) {
+        soundWaveRings.forEach((rw) => {
+          rw.offset = (rw.offset + dt * 0.62) % 1.0;
+          const p = rw.offset;
+          rw.mesh.position.copy(rw.origin).addScaledVector(rw.normal, p * 0.58);
+          rw.mesh.scale.setScalar(1.0 + p * 2.1);
+          rw.mat.opacity = Math.sin(p * Math.PI) * 0.62;
+        });
+
+        earWavePulses.forEach((ep) => {
+          ep.offset = (ep.offset + dt * ep.speed) % 1.0;
+          ep.mesh.position.copy(ep.curve.getPointAt(ep.offset));
+        });
+
+        boneCondPulses.forEach((bp) => {
+          bp.offset = (bp.offset + dt * bp.speed) % 1.0;
+          bp.mesh.position.copy(bp.curve.getPointAt(bp.offset));
+        });
+      }
+
+      // 5. Animate 10-Stage Causal Loop Pathways & directional energy chevrons
+      if (showPathways) {
+        pathwayVisuals.forEach(({ from, to, tubeMat, baseOpacity, pulses }) => {
+          const isConn = activeStepId && (from === activeStepId || to === activeStepId);
+          tubeMat.opacity = activeStepId ? (isConn ? 0.85 : 0.09) : baseOpacity;
+          pulses.forEach((p) => {
+            const mult = isConn ? 1.55 : 1.0;
+            p.offset = (p.offset + dt * p.speed * mult) % 1.0;
+            const pos = p.curve.getPointAt(p.offset);
+            const tan = p.curve.getTangentAt(p.offset);
+            p.mesh.position.copy(pos);
+            p.mesh.lookAt(pos.clone().add(tan));
+            p.mesh.scale.setScalar(isConn ? 1.38 : 0.92);
+            p.mat.opacity = activeStepId ? (isConn ? 1.0 : 0.18) : 0.92;
+          });
+        });
+      }
+
+      // 6. Smooth Cinematic Camera Choreography
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + rawDt * 1.6);
+        const t = camTransition.progress;
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (t >= 1) camTransition = null;
+      }
+
+      controls.update();
+
+      // 7. Billboard 3D indicator rings & project floating HTML badges with smart anti-overlap
+      const widthHalf = Math.max(1, container.clientWidth) * 0.5;
+      const heightHalf = Math.max(1, container.clientHeight) * 0.5;
+      const visibleBadges = [];
+
+      indicatorObjects.forEach((obj, idx) => {
+        obj.ringMesh.lookAt(camera.position);
+        const isAct = activeStepId === obj.step.id;
+        const ringPulse = (isAct ? 1.42 : 1.0) + Math.sin(simTime * 3.4 + idx) * 0.14;
+        obj.ringMesh.scale.setScalar(ringPulse);
+
+        if (showLabels) {
+          tempVec.copy(obj.anchorVec).project(camera);
+          if (tempVec.z > 1) {
+            obj.badge.style.visibility = 'hidden';
+            obj.badge.style.pointerEvents = 'none';
+          } else {
+            const sx = tempVec.x * widthHalf + widthHalf;
+            const sy = -(tempVec.y * heightHalf) + heightHalf - 20;
+            visibleBadges.push({
+              obj,
+              x: sx,
+              y: sy,
+              origY: sy,
+              w: Math.max(116, obj.badge.offsetWidth || 126),
+              h: 28,
+              isAct
+            });
+          }
+        }
+      });
+
+      // Lightweight screen-space decluttering so nearby anatomical badges (e.g. Ear vs Nerve, Mouth vs Vocal Tract) never overlap!
+      if (showLabels && visibleBadges.length > 1) {
+        for (let iter = 0; iter < 5; iter++) {
+          for (let i = 0; i < visibleBadges.length; i++) {
+            for (let j = i + 1; j < visibleBadges.length; j++) {
+              const a = visibleBadges[i];
+              const b = visibleBadges[j];
+              const dx = Math.abs(a.x - b.x);
+              const dy = b.y - a.y;
+              const minX = (a.w + b.w) * 0.5 + 6;
+              const minY = (a.h + b.h) * 0.5 + 4;
+              if (dx < minX && Math.abs(dy) < minY) {
+                const push = (minY - Math.abs(dy)) * 0.55;
+                const dir = dy === 0 ? (a.origY <= b.origY ? 1 : -1) : Math.sign(dy);
+                if (!a.isAct) a.y -= dir * push;
+                if (!b.isAct) b.y += dir * push;
+              }
+            }
+          }
+        }
+        visibleBadges.forEach((vb) => {
+          // Gently clamp vertical separation so badges stay visually tethered to their 3D orb
+          const clampedY = Math.max(vb.origY - 46, Math.min(vb.origY + 46, vb.y));
+          vb.obj.badge.style.left = `${vb.x}px`;
+          vb.obj.badge.style.top = `${clampedY}px`;
+          vb.obj.badge.style.visibility = 'visible';
+          vb.obj.badge.style.pointerEvents = 'auto';
+        });
+      }
+
+      // 8. Render Live Instrument-Aware Sidebar Micro-Diagram
+      if (activeStepId && currentInst) {
+        DIAGRAMS.draw(mCtx, activeStepId, simTime, MICRO_W, MICRO_H, currentInst, currentNote);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
