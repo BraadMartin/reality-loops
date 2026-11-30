@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Cycle — Reality Loops</title>
+  <meta name="description" content="Explore the complete 12-stage planetary water cycle in interactive 3D—from raindrop aerodynamics, canopy wetting, glaciers, soil capillarity, xylem tension, and deep aquifers to solar evaporation, adiabatic lift, aerosol cloud nucleation, and precipitation.">
+  <meta property="og:title" content="Water Cycle — Interactive 3D Base-Reality Visualization">
+  <meta property="og:description" content="Trace H₂O molecules through every land, subsurface, ocean, and atmospheric stage of Earth's complete water cycle at the base-reality level.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg-deep: #04070f;
+      --bg-panel: rgba(8, 14, 28, 0.86);
+      --bg-panel-solid: rgba(7, 13, 26, 0.94);
+      --border-subtle: rgba(110, 195, 255, 0.22);
+      --border-bright: rgba(110, 225, 255, 0.56);
+      --text-main: #eaf4ff;
+      --text-muted: #93adc9;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-violet: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 65% 22%, #0e1e3d 0%, #050a16 62%, #02040a 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* Top Floating HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-top-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .back-home-link {
+      pointer-events: auto;
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .back-home-link:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(18, 32, 60, 0.92);
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan), 0 0 22px var(--accent-cyan);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.78; }
+      50% { transform: scale(1.24); opacity: 1; }
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f4f9ff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .step-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 5px 7px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-pill {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-pill:hover {
+      border-color: var(--border-bright);
+      color: #ffffff;
+      background: rgba(30, 48, 82, 0.88);
+      transform: translateY(-1px);
+    }
+
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.36);
+    }
+
+    .step-pill .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .overview-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-right: 2px;
+    }
+
+    .overview-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--border-bright);
+    }
+
+    /* Projected 3D Indicator Badges */
+    #markers-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .node-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 999px;
+      background: rgba(6, 12, 24, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      color: #f0f8ff;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.22s ease;
+    }
+
+    .node-badge:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #ffffff;
+      background: rgba(14, 28, 54, 0.96);
+      z-index: 16;
+    }
+
+    .node-badge.active {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: rgba(16, 38, 72, 0.97);
+      border-color: #ffffff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.68);
+      z-index: 18;
+    }
+
+    .node-badge.dimmed {
+      opacity: 0.42 !important;
+    }
+
+    .node-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #030712;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Interaction Hints & Controls Dock */
+    .hud-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hint-pill {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .controls-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 6px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+      transition: right 0.36s cubic-bezier(0.22, 1, 0.36, 1), left 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.sidebar-open .controls-dock {
+      right: 476px;
+    }
+
+    .dock-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 3px;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(26, 44, 78, 0.85);
+    }
+
+    .dock-btn.active {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
+    }
+
+    .dock-btn.tour-on {
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+    }
+
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      min-width: 34px;
+    }
+
+    .dock-slider {
+      width: 72px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Right Explanatory Sidebar (Hidden unless step active) */
+    .sidebar {
+      position: fixed;
+      top: 74px;
+      right: 16px;
+      bottom: 16px;
+      width: min(444px, calc(100vw - 32px));
+      z-index: 30;
+      background: var(--bg-panel-solid);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      box-shadow: -12px 16px 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 32px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-header {
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #f8fbff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .sidebar-body {
+      padding: 14px 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      user-select: text;
+    }
+
+    .sidebar-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .diagram-card {
+      background: rgba(3, 8, 18, 0.9);
+      border: 1px solid rgba(110, 195, 255, 0.24);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 13px;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #micro-canvas {
+      width: 100%;
+      height: 158px;
+      border-radius: 8px;
+      background: #02060f;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f0f9ff;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .section-heading {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      margin: 13px 0 6px;
+    }
+
+    .prose {
+      font-size: 13.2px;
+      line-height: 1.6;
+      color: #d7e6f7;
+      margin-bottom: 10px;
+    }
+
+    .mechanisms-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mechanisms-list li {
+      font-size: 12.7px;
+      line-height: 1.54;
+      color: #cfe0f5;
+      padding: 9px 11px;
+      background: rgba(15, 25, 45, 0.58);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 9px 9px 0;
+    }
+
+    .mechanisms-list strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .branch-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .branch-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 28, 52, 0.8);
+      border: 1px solid rgba(110, 195, 255, 0.28);
+      color: #e2f1ff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .branch-pill:hover {
+      background: rgba(34, 64, 108, 0.92);
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+    }
+
+    .branch-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .sidebar-footer {
+      padding: 11px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(5, 10, 20, 0.78);
+    }
+
+    .nav-step-btn {
+      appearance: none;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: rgba(30, 58, 95, 0.45);
+      color: #f0f9ff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-step-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent-cyan);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-teal);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #webgl-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #04070f;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-box {
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    @media (max-width: 1480px) {
+      body.sidebar-open .hud-bottom-left {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .hud-bottom-left {
+        display: none;
+      }
+      body.sidebar-open .controls-dock {
+        right: 16px;
+        bottom: auto;
+        top: 74px;
+        left: 16px;
+        width: fit-content;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .controls-dock {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+        padding: 5px 8px;
+      }
+      body.sidebar-open .controls-dock {
+        display: none;
+      }
+      .sidebar {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 60vh;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="markers-layer"></div>
+
+  <!-- Top Floating HUD -->
+  <header class="hud-top">
+    <div class="hud-top-left">
+      <a class="back-home-link" href="../index.html" title="Back to Reality Loops Catalog">&larr; Loops</a>
+      <div class="brand-card">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">Water Cycle</div>
+          <div class="brand-sub">Rain &rarr; Land, Roots &amp; Aquifers &rarr; Ocean &rarr; Evaporation &rarr; Clouds &rarr; Rain</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="step-nav" aria-label="Water Cycle Stages" id="step-nav-bar">
+      <button class="overview-btn" id="btn-overview" title="Reset camera to full diorama overview (Esc)">Overview</button>
+    </nav>
+  </header>
+
+  <!-- Bottom-Left Interaction Hints -->
+  <div class="hud-bottom-left">
+    <div class="hint-pill">
+      <span><span class="kbd">Drag</span> Orbit</span>
+      <span><span class="kbd">Scroll</span> Zoom</span>
+      <span><span class="kbd">&larr;/&rarr;</span> Step</span>
+      <span><span class="kbd">X</span> X-Ray</span>
+      <span><span class="kbd">Esc</span> Reset</span>
+    </div>
+  </div>
+
+  <!-- Bottom-Center Simulation Dock -->
+  <div class="controls-dock" role="toolbar" aria-label="Simulation Controls">
+    <div class="dock-group">
+      <button class="dock-btn active" id="btn-play" title="Pause or resume simulation (Space)">Pause</button>
+      <button class="dock-btn" id="btn-tour" title="Auto-step smoothly around all 12 water cycle stages">Guided Tour</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <button class="dock-btn" id="btn-xray" title="Make terrain translucent to inspect roots, vadose soil &amp; aquifers (X)">Subsurface X-Ray</button>
+      <button class="dock-btn active" id="btn-pathways" title="Show/hide glowing causal water pathways">Pathways</button>
+      <button class="dock-btn active" id="btn-labels" title="Show/hide floating stage badges">Labels</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-group">
+      <span class="dock-label" style="min-width:auto;">Speed</span>
+      <input class="dock-slider" id="slider-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" aria-label="Simulation speed">
+      <span class="dock-label" id="lbl-speed">1.0&times;</span>
+    </div>
+  </div>
+
+  <!-- Right Explanatory Sidebar (Closed on initial overview) -->
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <div>
+        <div class="step-kicker" id="sb-kicker">STAGE 01 / 12</div>
+        <h2 class="sidebar-title" id="sb-title">Precipitation &amp; Raindrop Descent</h2>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-copy-link" title="Copy direct URL to this stage">Share</button>
+        <button class="icon-btn" id="btn-close-sidebar" title="Close panel &amp; return to overview (Esc)">&times;</button>
+      </div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="diagram-card">
+        <div class="diagram-caption">
+          <span id="sb-diag-title">BASE-REALITY MICRO-SIMULATION</span>
+          <span id="sb-diag-scale">SCALE: 10⁻¹⁰ m</span>
+        </div>
+        <canvas id="micro-canvas" width="384" height="158"></canvas>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Base Reality Layer</div>
+          <div class="metric-val" id="sb-layer">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Physical Scale</div>
+          <div class="metric-val" id="sb-scale">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Rate / Driving Force</div>
+          <div class="metric-val" id="sb-rate">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Planetary Share / Flux</div>
+          <div class="metric-val" id="sb-flux">—</div>
+        </div>
+      </div>
+
+      <div class="section-heading">What Is Happening</div>
+      <p class="prose" id="sb-summary"></p>
+
+      <div class="section-heading">At Base Reality (Quantum &rarr; Molecular &rarr; Continuum)</div>
+      <ul class="mechanisms-list" id="sb-details"></ul>
+
+      <div class="section-heading">Where Water Flows Next</div>
+      <div class="branch-pills" id="sb-branches"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="nav-step-btn" id="btn-prev-step">&larr; Previous</button>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);" id="sb-footer-idx">1 of 12</span>
+      <button class="nav-step-btn" id="btn-next-step">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast">Deep link copied to clipboard</div>
+
+  <div id="webgl-error">
+    <div class="error-box">
+      <h3 style="margin-bottom: 8px; color: #fb7185;">WebGL Initialization Notice</h3>
+      <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5;" id="webgl-error-msg">
+        Your browser could not initialize a 3D WebGL context. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <script src="water-cycle/water-cycle-data.js"></script>
+  <script src="water-cycle/micro-diagrams.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const DATA = window.WATER_CYCLE_DATA;
+    const DIAGRAMS = window.WATER_CYCLE_DIAGRAMS;
+    const {
+      BOUNDS,
+      STEPS,
+      PATHWAYS,
+      getRiverZ,
+      getRiverHalfWidth,
+      getTerrainY,
+      getRiverSurfaceY,
+      getWaterTableY,
+      getAquiferBottomY,
+      getConfiningBottomY
+    } = DATA;
+
+    // =========================================================================
+    // 1. THREE.JS RENDERER, SCENE, CAMERA & LIGHTING
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const markersLayer = document.getElementById('markers-layer');
+
+    let renderer, scene, camera, controls;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const initW = Math.max(1, container.clientWidth || window.innerWidth);
+      const initH = Math.max(1, container.clientHeight || window.innerHeight);
+      renderer.setSize(initW, initH);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+    } catch (err) {
+      document.getElementById('webgl-error-msg').textContent = err.message || String(err);
+      document.getElementById('webgl-error').style.display = 'flex';
+      throw err;
+    }
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040915, 0.026);
+
+    camera = new THREE.PerspectiveCamera(
+      43,
+      Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
+      0.08,
+      120
+    );
+
+    const OVERVIEW_POS = new THREE.Vector3(0.45, 3.85, 10.65);
+    const OVERVIEW_TARGET = new THREE.Vector3(0.0, 1.08, 0.0);
+    camera.position.copy(OVERVIEW_POS);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(OVERVIEW_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 1.4;
+    controls.maxDistance = 24.0;
+    controls.maxPolarAngle = Math.PI * 0.88;
+    controls.update();
+
+    // Multi-point atmospheric & solar lighting
+    const hemiLight = new THREE.HemisphereLight(0x88c9ff, 0x10203a, 1.15);
+    scene.add(hemiLight);
+
+    const sunDirLight = new THREE.DirectionalLight(0xfff1d0, 2.35);
+    sunDirLight.position.set(6.0, 7.5, 2.5);
+    scene.add(sunDirLight);
+
+    const coolRimLight = new THREE.DirectionalLight(0x60a5fa, 1.1);
+    coolRimLight.position.set(-7.0, 4.2, -5.0);
+    scene.add(coolRimLight);
+
+    const frontFillLight = new THREE.DirectionalLight(0x38bdf8, 0.72);
+    frontFillLight.position.set(0.0, 0.8, 7.0);
+    scene.add(frontFillLight);
+
+    const aquiferGlowLight = new THREE.PointLight(0x2dd4bf, 1.8, 5.5);
+    aquiferGlowLight.position.set(-0.35, -0.65, 3.2);
+    scene.add(aquiferGlowLight);
+
+    // Subtle architectural pedestal grid below Earth-slice block
+    const gridHelper = new THREE.GridHelper(22, 44, 0x1c3a63, 0x0b1629);
+    gridHelper.position.y = BOUNDS.bedrockBottom - 0.06;
+    scene.add(gridHelper);
+
+    // Soft distant atmospheric stars/dust particles
+    {
+      const starCount = 420;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const r = 18 + Math.random() * 28;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.65;
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = Math.max(-2, r * Math.cos(phi) + 1.5);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({
+        color: 0x93c5fd,
+        size: 0.09,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false
+      });
+      scene.add(new THREE.Points(starGeo, starMat));
+    }
+
+    // Helper: soft circular radial canvas texture for glowing sprites/particles
+    function createSoftSpriteTexture(innerColor, midColor, outerColor = 'rgba(0,0,0,0)') {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.42, midColor);
+      grad.addColorStop(1, outerColor);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const glowTexCyan = createSoftSpriteTexture('rgba(224,242,254,1)', 'rgba(56,189,248,0.55)');
+    const glowTexSun = createSoftSpriteTexture('rgba(255,251,235,1)', 'rgba(251,191,36,0.55)');
+    const glowTexWhite = createSoftSpriteTexture('rgba(255,255,255,0.95)', 'rgba(226,232,240,0.45)');
+
+    // =========================================================================
+    // 2. BUILD SCULPTED 3D TERRAIN SURFACE & GEOLOGICAL CUTAWAY STRATA
+    // =========================================================================
+    const dioramaGroup = new THREE.Group();
+    scene.add(dioramaGroup);
+
+    const SEG_X = 112;
+    const SEG_Z = 64;
+    const spanX = BOUNDS.maxX - BOUNDS.minX;
+    const spanZ = BOUNDS.maxZ - BOUNDS.minZ;
+
+    // 2A. Terrain Top Surface Mesh
+    const terrainGeo = new THREE.PlaneGeometry(spanX, spanZ, SEG_X, SEG_Z);
+    terrainGeo.rotateX(-Math.PI * 0.5);
+
+    const tPos = terrainGeo.attributes.position;
+    const tColors = new Float32Array(tPos.count * 3);
+    const col = new THREE.Color();
+
+    for (let i = 0; i < tPos.count; i++) {
+      const x = tPos.getX(i);
+      const z = tPos.getZ(i);
+      const y = getTerrainY(x, z);
+      tPos.setY(i, y);
+
+      const rz = getRiverZ(x);
+      const rw = getRiverHalfWidth(x);
+      const inRiverDist = Math.abs(z - rz) / Math.max(0.08, rw);
+
+      if (x > BOUNDS.coastX + 0.08) {
+        // Ocean seabed
+        const depthNorm = Math.min(1, Math.max(0, -y / 1.05));
+        col.setRGB(
+          0.07 - depthNorm * 0.035,
+          0.16 - depthNorm * 0.07,
+          0.26 - depthNorm * 0.1
+        );
+      } else if (y > 1.72) {
+        // Snow-capped alpine summits
+        const snowMix = Math.min(1, (y - 1.72) / 0.35);
+        col.setRGB(
+          0.62 + snowMix * 0.28,
+          0.76 + snowMix * 0.2,
+          0.88 + snowMix * 0.12
+        );
+      } else if (y > 1.24) {
+        // Rocky alpine granite ridges
+        const t = (y - 1.24) / 0.48;
+        col.setRGB(
+          0.24 + t * 0.25,
+          0.32 + t * 0.24,
+          0.36 + t * 0.28
+        );
+      } else if (x > 0.42 && x <= BOUNDS.coastX + 0.08 && y < 0.14) {
+        // Wetland sedge marsh & sandy estuary coast
+        if (x > 0.98) {
+          col.setRGB(0.46, 0.42, 0.31); // Coastal sand
+        } else {
+          col.setRGB(0.11, 0.36, 0.28); // Marsh wetland
+        }
+      } else if (inRiverDist < 1.18 && x > -2.65 && x < 1.25) {
+        // Wet river cobble channel bed
+        col.setRGB(0.11, 0.26, 0.34);
+      } else {
+        // Lush temperate forest & green meadows
+        const elev = Math.min(1, Math.max(0, y / 1.24));
+        col.setRGB(
+          0.09 + elev * 0.08,
+          0.31 + (1 - elev) * 0.12,
+          0.21 + elev * 0.06
+        );
+      }
+
+      tColors[i * 3] = col.r;
+      tColors[i * 3 + 1] = col.g;
+      tColors[i * 3 + 2] = col.b;
+    }
+
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.86,
+      metalness: 0.06,
+      flatShading: false,
+      side: THREE.DoubleSide
+    });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    dioramaGroup.add(terrainMesh);
+
+    // Subtle glowing topographic wireframe overlay
+    const terrainWireMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.065,
+      depthWrite: false
+    });
+    const terrainWire = new THREE.Mesh(terrainGeo, terrainWireMat);
+    terrainWire.position.y = 0.004;
+    dioramaGroup.add(terrainWire);
+
+    // 2B. Helper to build clean vertical geological stratum cutaway ribbons along any edge
+    function createStratumWall(samples, topFn, bottomFn, colorHex, opacity = 1.0, emissiveHex = 0x000000, emissiveIntensity = 0) {
+      const positions = [];
+      const indices = [];
+
+      for (let i = 0; i < samples.length; i++) {
+        const [x, z] = samples[i];
+        const yTop = topFn(x, z);
+        const yBot = Math.min(yTop, bottomFn(x, z));
+        positions.push(x, yTop, z);
+        positions.push(x, yBot, z);
+
+        if (i < samples.length - 1) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: emissiveHex,
+        emissiveIntensity,
+        roughness: 0.78,
+        metalness: 0.08,
+        transparent: opacity < 1,
+        opacity,
+        side: THREE.DoubleSide
+      });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    // Build all 4 cutaway perimeter sample paths
+    function makeEdgeSamples(x0, z0, x1, z1, count) {
+      const pts = [];
+      for (let i = 0; i <= count; i++) {
+        const f = i / count;
+        pts.push([x0 + (x1 - x0) * f, z0 + (z1 - z0) * f]);
+      }
+      return pts;
+    }
+
+    const frontEdge = makeEdgeSamples(BOUNDS.minX, BOUNDS.maxZ, BOUNDS.maxX, BOUNDS.maxZ, 96);
+    const backEdge = makeEdgeSamples(BOUNDS.maxX, BOUNDS.minZ, BOUNDS.minX, BOUNDS.minZ, 72);
+    const leftEdge = makeEdgeSamples(BOUNDS.minX, BOUNDS.minZ, BOUNDS.minX, BOUNDS.maxZ, 48);
+    const rightEdge = makeEdgeSamples(BOUNDS.maxX, BOUNDS.maxZ, BOUNDS.maxX, BOUNDS.minZ, 48);
+
+    const allEdges = [frontEdge, backEdge, leftEdge, rightEdge];
+    const strataGroup = new THREE.Group();
+    dioramaGroup.add(strataGroup);
+    const frontXRayMats = [];
+
+    // Procedural sedimentary sandstone / soil pore grain texture for cutaway faces
+    function createStrataGrainTexture(baseHex, speckHex, lineHex) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, 256, 128);
+      // Subtle horizontal sedimentary bedding bands
+      for (let y = 0; y < 128; y += 8) {
+        g.fillStyle = lineHex;
+        g.fillRect(0, y, 256, 2);
+      }
+      // Mineral grain speckles & pore flecks
+      for (let i = 0; i < 420; i++) {
+        const px = ((i * 73) % 256);
+        const py = ((i * 41) % 128);
+        g.fillStyle = speckHex;
+        g.fillRect(px, py, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 1.5);
+      return tex;
+    }
+
+    const vadoseTex = createStrataGrainTexture('#734b27', 'rgba(251, 191, 36, 0.16)', 'rgba(54, 30, 12, 0.25)');
+    const aquiferTex = createStrataGrainTexture('#0d5f7b', 'rgba(94, 234, 212, 0.24)', 'rgba(6, 48, 66, 0.34)');
+
+    allEdges.forEach((edge, edgeIdx) => {
+      const isFront = edgeIdx === 0;
+
+      // 1. Dark organic topsoil (only on land x < coastX)
+      strataGroup.add(
+        createStratumWall(
+          edge,
+          (x, z) => getTerrainY(x, z),
+          (x, z) => (x < BOUNDS.coastX ? Math.max(getWaterTableY(x, z), getTerrainY(x, z) - 0.14) : getTerrainY(x, z)),
+          0x3d2b1f,
+          1.0
+        )
+      );
+
+      // 2. Unsaturated Vadose Loam / Soil Zone (between topsoil and water table)
+      const vadoseMesh = createStratumWall(
+        edge,
+        (x, z) => (x < BOUNDS.coastX ? Math.max(getWaterTableY(x, z), getTerrainY(x, z) - 0.14) : getTerrainY(x, z)),
+        (x, z) => (x < BOUNDS.coastX ? getWaterTableY(x, z) : getTerrainY(x, z)),
+        0x8a5a2f,
+        isFront ? 0.92 : 1.0,
+        0x451a03,
+        0.16
+      );
+      vadoseMesh.material.map = vadoseTex;
+      if (isFront) frontXRayMats.push({ mat: vadoseMesh.material, normalOp: 0.92, xrayOp: 0.32 });
+      strataGroup.add(vadoseMesh);
+
+      // 3. Saturated Permeable Sandstone Aquifer (translucent glowing glass window on front!)
+      const aquiferMesh = createStratumWall(
+        edge,
+        (x, z) => Math.min(getTerrainY(x, z), getWaterTableY(x, z)),
+        (x, z) => getAquiferBottomY(x, z),
+        0x117393,
+        isFront ? 0.64 : 0.96,
+        0x14b8a6,
+        0.28
+      );
+      aquiferMesh.material.map = aquiferTex;
+      if (isFront) {
+        aquiferMesh.material.depthWrite = false;
+        frontXRayMats.push({ mat: aquiferMesh.material, normalOp: 0.64, xrayOp: 0.22 });
+      }
+      strataGroup.add(aquiferMesh);
+
+      // 4. Impermeable Confining Shale Bed
+      strataGroup.add(
+        createStratumWall(
+          edge,
+          (x, z) => getAquiferBottomY(x, z),
+          (x, z) => getConfiningBottomY(x, z),
+          0x243146,
+          1.0
+        )
+      );
+
+      // 5. Deep Granite Basement Bedrock
+      strataGroup.add(
+        createStratumWall(
+          edge,
+          (x, z) => getConfiningBottomY(x, z),
+          () => BOUNDS.bedrockBottom,
+          0x0d1526,
+          1.0
+        )
+      );
+    });
+
+    // Add UVs to stratum walls that have grain textures
+    strataGroup.children.forEach((m) => {
+      if (m.material && m.material.map) {
+        const pos = m.geometry.attributes.position;
+        const uvs = new Float32Array(pos.count * 2);
+        for (let i = 0; i < pos.count; i++) {
+          uvs[i * 2] = (pos.getX(i) + pos.getZ(i)) * 0.25;
+          uvs[i * 2 + 1] = pos.getY(i) * 0.7;
+        }
+        m.geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      }
+    });
+
+    // Internal 3D Glowing Darcy Aquifer Streamlines (clearly visible through front cutaway glass & X-Ray!)
+    const darcyRibbonMats = [];
+    const darcyPaths = [
+      [[-3.6, -0.15, 2.05], [-2.1, -0.45, 1.98], [-0.45, -0.68, 1.95], [1.15, -0.82, 1.92], [2.15, -0.58, 1.88]],
+      [[-3.3, -0.42, 1.45], [-1.75, -0.62, 1.52], [-0.15, -0.78, 1.48], [1.45, -0.88, 1.42], [2.45, -0.62, 1.38]],
+      [[-2.8, -0.25, 0.85], [-1.3, -0.52, 0.92], [0.25, -0.72, 0.95], [1.75, -0.78, 0.88]]
+    ];
+    darcyPaths.forEach((pts) => {
+      const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x5eead4,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false
+      });
+      darcyRibbonMats.push(mat);
+      dioramaGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 36, 0.018, 6, false), mat));
+    });
+
+    // Bottom base cap of Earth block
+    const baseCap = new THREE.Mesh(
+      new THREE.PlaneGeometry(spanX, spanZ),
+      new THREE.MeshBasicMaterial({ color: 0x070c17, side: THREE.DoubleSide })
+    );
+    baseCap.rotation.x = Math.PI * 0.5;
+    baseCap.position.y = BOUNDS.bedrockBottom;
+    dioramaGroup.add(baseCap);
+
+    // Glowing front geological contour lines (Water Table + Aquifer Base + Block Frame)
+    function createFrontLine(yFn, colorHex, opacity = 0.9, filterFn = null) {
+      const pts = [];
+      frontEdge.forEach(([x, z]) => {
+        if (filterFn && !filterFn(x, z)) return;
+        pts.push(new THREE.Vector3(x, yFn(x, z), z + 0.012));
+      });
+      if (pts.length < 2) return null;
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      return new THREE.Line(
+        geo,
+        new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity })
+      );
+    }
+
+    const wtLine = createFrontLine(getWaterTableY, 0x38bdf8, 0.95, (x) => x <= BOUNDS.coastX + 0.08);
+    if (wtLine) dioramaGroup.add(wtLine);
+    const aqBaseLine = createFrontLine(getAquiferBottomY, 0x2dd4bf, 0.6);
+    if (aqBaseLine) dioramaGroup.add(aqBaseLine);
+    const confLine = createFrontLine(getConfiningBottomY, 0x64748b, 0.45);
+    if (confLine) dioramaGroup.add(confLine);
+
+    // Crisp bottom perimeter outline of the cutaway Earth block
+    {
+      const bY = BOUNDS.bedrockBottom;
+      const framePts = [
+        new THREE.Vector3(BOUNDS.minX, bY, BOUNDS.maxZ),
+        new THREE.Vector3(BOUNDS.maxX, bY, BOUNDS.maxZ),
+        new THREE.Vector3(BOUNDS.maxX, bY, BOUNDS.minZ),
+        new THREE.Vector3(BOUNDS.minX, bY, BOUNDS.minZ),
+        new THREE.Vector3(BOUNDS.minX, bY, BOUNDS.maxZ)
+      ];
+      dioramaGroup.add(
+        new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(framePts),
+          new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+        )
+      );
+    }
+
+    // Internal glowing Aquifer Water Table Sheet (extra visible in X-Ray mode!)
+    const wtGeo = new THREE.PlaneGeometry(BOUNDS.coastX - BOUNDS.minX, spanZ, 44, 24);
+    wtGeo.rotateX(-Math.PI * 0.5);
+    wtGeo.translate((BOUNDS.minX + BOUNDS.coastX) * 0.5, 0, 0);
+    const wtPos = wtGeo.attributes.position;
+    for (let i = 0; i < wtPos.count; i++) {
+      wtPos.setY(i, getWaterTableY(wtPos.getX(i), wtPos.getZ(i)));
+    }
+    wtGeo.computeVertexNormals();
+    const waterTableSheet = new THREE.Mesh(
+      wtGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x2dd4bf,
+        transparent: true,
+        opacity: 0.16,
+        wireframe: false,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    dioramaGroup.add(waterTableSheet);
+
+    // Subsurface Artesian Spring Conduit glowing upward from deep aquifer into river valley
+    {
+      const springCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.38, -0.72, 2.2),
+        new THREE.Vector3(-0.32, -0.42, 1.35),
+        new THREE.Vector3(-0.18, -0.05, 0.48),
+        new THREE.Vector3(-0.08, getRiverSurfaceY(-0.08) - 0.02, getRiverZ(-0.08))
+      ]);
+      const springTube = new THREE.Mesh(
+        new THREE.TubeGeometry(springCurve, 28, 0.045, 8, false),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.42, depthWrite: false })
+      );
+      dioramaGroup.add(springTube);
+    }
+
+    // =========================================================================
+    // 3. CRYSTALLINE ALPINE GLACIER & SNOWFIELD (STAGE 3)
+    // =========================================================================
+    {
+      const glacierGroup = new THREE.Group();
+      dioramaGroup.add(glacierGroup);
+
+      // Sculpted glowing ice tongue filling the high glacial cirque down toward the river headwaters
+      const gSegX = 22;
+      const gSegZ = 14;
+      const gGeo = new THREE.PlaneGeometry(1.85, 1.45, gSegX, gSegZ);
+      gGeo.rotateX(-Math.PI * 0.5);
+      gGeo.translate(-3.18, 0, -0.25);
+
+      const gp = gGeo.attributes.position;
+      for (let i = 0; i < gp.count; i++) {
+        const gx = gp.getX(i);
+        const gz = gp.getZ(i);
+        const distNorm = Math.hypot((gx + 3.25) / 0.98, (gz + 0.25) / 0.72);
+        const thickness = Math.max(0, (1 - distNorm * distNorm) * 0.26);
+        const baseH = getTerrainY(gx, gz);
+        // Crevasse ripples across glacier surface
+        const crevasse = thickness > 0.04 ? Math.sin(gx * 16 + gz * 6) * 0.018 : 0;
+        gp.setY(i, baseH + thickness + crevasse - 0.015);
+      }
+      gGeo.computeVertexNormals();
+
+      const glacierMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdff6ff,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.22,
+        roughness: 0.22,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.88,
+        flatShading: true
+      });
+      glacierGroup.add(new THREE.Mesh(gGeo, glacierMat));
+
+      // Subtle crystalline ice wireframe
+      const gWire = new THREE.Mesh(
+        gGeo,
+        new THREE.MeshBasicMaterial({ color: 0xbae6fd, wireframe: true, transparent: true, opacity: 0.28 })
+      );
+      gWire.position.y = 0.005;
+      glacierGroup.add(gWire);
+    }
+
+    // =========================================================================
+    // 4. FLOWING RIVER, ALPINE LAKE, WETLAND REEDS & ESTUARY (STAGE 7)
+    // =========================================================================
+    const riverMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0ea5e9,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.42,
+      roughness: 0.14,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.88,
+      side: THREE.DoubleSide
+    });
+
+    {
+      const rSteps = 72;
+      const rPositions = [];
+      const rIndices = [];
+      const startX = -2.42;
+      const endX = 1.22;
+
+      for (let i = 0; i <= rSteps; i++) {
+        const f = i / rSteps;
+        const x = startX + (endX - startX) * f;
+        const cz = getRiverZ(x);
+        const hw = getRiverHalfWidth(x) * 1.04;
+        const rawY = getRiverSurfaceY(x);
+        // Smoothly merge river level right down to ocean surface at estuary mouth
+        const coastBlend = Math.min(1, Math.max(0, (x - 0.85) / 0.37));
+        const sy = rawY * (1 - coastBlend) + (BOUNDS.seaLevel + 0.004) * coastBlend;
+
+        rPositions.push(x, sy, cz - hw);
+        rPositions.push(x, sy + 0.006 * (1 - coastBlend), cz);
+        rPositions.push(x, sy, cz + hw);
+
+        if (i < rSteps) {
+          const row = i * 3;
+          const next = (i + 1) * 3;
+          rIndices.push(row, row + 1, next, row + 1, next + 1, next);
+          rIndices.push(row + 1, row + 2, next + 1, row + 2, next + 2, next + 1);
+        }
+      }
+
+      const rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute('position', new THREE.Float32BufferAttribute(rPositions, 3));
+      rGeo.setIndex(rIndices);
+      rGeo.computeVertexNormals();
+      dioramaGroup.add(new THREE.Mesh(rGeo, riverMat));
+
+      // Soft freshwater estuarine mixing plume fanning gently into the coastal ocean
+      const plumeMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(0.82, 28),
+        new THREE.MeshBasicMaterial({
+          map: glowTexCyan,
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.42,
+          depthWrite: false
+        })
+      );
+      plumeMesh.rotation.x = -Math.PI * 0.5;
+      plumeMesh.scale.set(1.25, 0.85, 1);
+      plumeMesh.position.set(1.36, BOUNDS.seaLevel + 0.012, getRiverZ(1.18));
+      dioramaGroup.add(plumeMesh);
+
+      // Wetland reeds & marsh grass tufts near x in [0.48, 0.96]
+      const reedMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+      const reedGeo = new THREE.ConeGeometry(0.025, 0.14, 5);
+      for (let i = 0; i < 32; i++) {
+        const rx = 0.46 + ((i * 37) % 100) / 100 * 0.5;
+        const rz = getRiverZ(rx) + (i % 2 === 0 ? 1 : -1) * (getRiverHalfWidth(rx) * 0.92 + ((i * 19) % 10) * 0.022);
+        const ry = getTerrainY(rx, rz);
+        if (ry > 0.01 && ry < 0.22) {
+          const reed = new THREE.Mesh(reedGeo, reedMat);
+          reed.position.set(rx, ry + 0.06, rz);
+          reed.rotation.z = Math.sin(i * 1.7) * 0.14;
+          dioramaGroup.add(reed);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. FOREST CANOPY (STAGE 2) + HERO CUTAWAY TRANSPIRATION TREE (STAGE 5)
+    // =========================================================================
+    const forestGroup = new THREE.Group();
+    dioramaGroup.add(forestGroup);
+
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+    const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+    const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.78 });
+    const foliageMat3 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
+
+    function addConiferTree(x, z, scale = 1.0) {
+      const y = getTerrainY(x, z);
+      const g = new THREE.Group();
+      g.position.set(x, y - 0.02, z);
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.018 * scale, 0.028 * scale, 0.14 * scale, 6), trunkMat);
+      trunk.position.y = 0.07 * scale;
+      g.add(trunk);
+
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.22 * scale, 7), foliageMat2);
+      c1.position.y = 0.2 * scale;
+      g.add(c1);
+
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.2 * scale, 7), foliageMat1);
+      c2.position.y = 0.31 * scale;
+      g.add(c2);
+
+      const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.072 * scale, 0.16 * scale, 7), foliageMat3);
+      c3.position.y = 0.41 * scale;
+      g.add(c3);
+
+      forestGroup.add(g);
+    }
+
+    // Deterministic forest placement across slopes (avoiding river, snowline, and hero tree)
+    const treeCoords = [
+      [-2.58, 0.55, 1.15], [-2.35, 0.78, 1.05], [-2.18, 0.42, 1.2], [-2.45, 0.22, 0.95],
+      [-2.62, 0.95, 1.0], [-2.05, 0.92, 1.1], [-1.85, 0.58, 1.0], [-2.22, 1.25, 0.95],
+      [-1.78, 1.18, 1.05], [-1.52, 0.76, 0.92], [-2.38, -1.18, 1.12], [-2.12, -1.42, 1.05],
+      [-1.88, -1.12, 1.08], [-1.55, -1.35, 0.95], [-1.25, -1.28, 1.02], [-1.02, -1.55, 0.9],
+      [-0.68, -1.32, 0.88], [-0.35, -1.45, 0.84], [-1.45, 1.65, 0.95], [-1.92, 1.68, 0.98],
+      [-2.55, 1.52, 1.05], [-1.32, 1.12, 0.88], [-0.38, 1.18, 0.86], [-0.15, 1.58, 0.82],
+      [0.18, 1.38, 0.78], [-0.52, 1.88, 0.82], [-1.62, -1.78, 1.0], [-2.02, -1.85, 1.08],
+      [0.12, -1.35, 0.8], [0.45, -1.22, 0.76]
+    ];
+
+    treeCoords.forEach(([tx, tz, sc]) => {
+      const ty = getTerrainY(tx, tz);
+      const rz = getRiverZ(tx);
+      const rw = getRiverHalfWidth(tx);
+      if (tx < 0.35 && ty > 0.22 && ty < 1.38 && Math.abs(tz - rz) > rw + 0.22) {
+        addConiferTree(tx, tz, sc);
+      }
+    });
+
+    // HERO CUTAWAY TRANSPIRATION TREE (Stage 5) with visible glowing subterranean roots & internal xylem vessels!
+    const heroTreeX = -1.02;
+    const heroTreeZ = 1.56;
+    const heroBaseY = getTerrainY(heroTreeX, heroTreeZ);
+    const heroGroup = new THREE.Group();
+    heroGroup.position.set(heroTreeX, heroBaseY, heroTreeZ);
+    dioramaGroup.add(heroGroup);
+
+    // Translucent outer bark trunk so internal glowing xylem veins shine right through
+    const heroTrunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.048, 0.075, 0.56, 12),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x5c3a21,
+        roughness: 0.85,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false
+      })
+    );
+    heroTrunk.position.y = 0.26;
+    heroGroup.add(heroTrunk);
+
+    // Internal glowing xylem vessels rising straight through trunk into branches
+    const xylemMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.92 });
+    const xylemPaths = [
+      [new THREE.Vector3(0, -0.02, 0), new THREE.Vector3(0.01, 0.28, 0.01), new THREE.Vector3(0.12, 0.58, 0.06)],
+      [new THREE.Vector3(-0.015, -0.02, 0.01), new THREE.Vector3(-0.018, 0.3, -0.01), new THREE.Vector3(-0.14, 0.62, -0.05)],
+      [new THREE.Vector3(0.012, -0.02, -0.01), new THREE.Vector3(0.008, 0.34, -0.01), new THREE.Vector3(0.02, 0.72, 0.02)]
+    ];
+    xylemPaths.forEach((pts) => {
+      const c = new THREE.CatmullRomCurve3(pts);
+      heroGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 18, 0.011, 6, false), xylemMat));
+    });
+
+    // Sculpted broadleaf emerald crown clusters
+    const crownClusters = [
+      [0.0, 0.66, 0.0, 0.24],
+      [-0.16, 0.58, 0.08, 0.17],
+      [0.16, 0.56, -0.06, 0.18],
+      [0.05, 0.78, -0.05, 0.16],
+      [-0.08, 0.68, -0.12, 0.15]
+    ];
+    const heroLeafMat = new THREE.MeshStandardMaterial({
+      color: 0x10b981,
+      emissive: 0x065f46,
+      emissiveIntensity: 0.35,
+      roughness: 0.65,
+      transparent: true,
+      opacity: 0.88
+    });
+    crownClusters.forEach(([cx, cy, cz, cr]) => {
+      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(cr, 1), heroLeafMat);
+      puff.position.set(cx, cy, cz);
+      heroGroup.add(puff);
+    });
+
+    // Subterranean glowing root network reaching down into vadose soil & toward front cutaway!
+    const rootMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 });
+    const rootDefs = [
+      [[0, 0, 0], [-0.14, -0.18, 0.25], [-0.28, -0.36, 0.65]],
+      [[0, 0, 0], [0.16, -0.22, 0.28], [0.32, -0.44, 0.58]],
+      [[0, 0, 0], [-0.24, -0.16, -0.14], [-0.46, -0.32, -0.28]],
+      [[0, 0, 0], [0.18, -0.18, -0.22], [0.36, -0.38, -0.35]],
+      [[0, 0, 0], [-0.04, -0.28, 0.08], [-0.08, -0.52, 0.14]]
+    ];
+    rootDefs.forEach((pts) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+      heroGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.015, 6, false), rootMat));
+    });
+
+    // =========================================================================
+    // 6. DEEP CUTAWAY OCEAN VOLUME, ANIMATED WAVES & THERMOHALINE CURRENTS (STAGE 8)
+    // =========================================================================
+    const oceanSpanX = BOUNDS.maxX - (BOUNDS.coastX - 0.06);
+    const oceanCenterX = (BOUNDS.coastX - 0.06 + BOUNDS.maxX) * 0.5;
+    const oceanGeo = new THREE.PlaneGeometry(oceanSpanX, spanZ, 44, 34);
+    oceanGeo.rotateX(-Math.PI * 0.5);
+    oceanGeo.translate(oceanCenterX, BOUNDS.seaLevel, 0);
+
+    const oceanBaseY = new Float32Array(oceanGeo.attributes.position.count);
+    for (let i = 0; i < oceanBaseY.length; i++) oceanBaseY[i] = BOUNDS.seaLevel;
+
+    const oceanSurfaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0284c7,
+      emissive: 0x0c4a6e,
+      emissiveIntensity: 0.32,
+      roughness: 0.14,
+      metalness: 0.16,
+      transparent: true,
+      opacity: 0.78,
+      side: THREE.DoubleSide
+    });
+    const oceanSurfaceMesh = new THREE.Mesh(oceanGeo, oceanSurfaceMat);
+    dioramaGroup.add(oceanSurfaceMesh);
+
+    // Translucent Ocean Cutaway Glass Walls (Front, Right, Back) revealing underwater depth & currents
+    function createOceanSideWall(edge) {
+      const pts = edge.filter(([x]) => x >= BOUNDS.coastX - 0.05);
+      if (pts.length < 2) return null;
+      return createStratumWall(
+        pts,
+        () => BOUNDS.seaLevel,
+        (x, z) => Math.min(BOUNDS.seaLevel, getTerrainY(x, z)),
+        0x1d4ed8,
+        0.44,
+        0x0369a1,
+        0.25
+      );
+    }
+
+    const oceanWallFront = createOceanSideWall(frontEdge);
+    const oceanWallRight = createOceanSideWall(rightEdge);
+    const oceanWallBack = createOceanSideWall(backEdge);
+    [oceanWallFront, oceanWallRight, oceanWallBack].forEach((w) => {
+      if (w) dioramaGroup.add(w);
+    });
+
+    // Deep Thermohaline Conveyor Ribbon inside the ocean cutaway
+    {
+      const thermoCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.85, -0.14, 1.55),
+        new THREE.Vector3(3.45, -0.18, 0.85),
+        new THREE.Vector3(3.75, -0.68, 0.45),
+        new THREE.Vector3(2.55, -0.72, 1.45),
+        new THREE.Vector3(1.85, -0.14, 1.55)
+      ]);
+      const thermoTube = new THREE.Mesh(
+        new THREE.TubeGeometry(thermoCurve, 48, 0.024, 6, true),
+        new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.42, depthWrite: false })
+      );
+      dioramaGroup.add(thermoTube);
+    }
+
+    // Sunlit golden specular shimmer patch on ocean surface under the Sun
+    const oceanSunGlint = new THREE.Mesh(
+      new THREE.CircleGeometry(1.15, 32),
+      new THREE.MeshBasicMaterial({
+        map: glowTexSun,
+        transparent: true,
+        opacity: 0.48,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    oceanSunGlint.rotation.x = -Math.PI * 0.5;
+    oceanSunGlint.position.set(2.95, 0.03, -0.05);
+    dioramaGroup.add(oceanSunGlint);
+
+    // =========================================================================
+    // 7. RADIANT 3D SUN & VOLUMETRIC SOLAR IRRADIANCE RAYS (STAGE 9)
+    // =========================================================================
+    const sunPos = new THREE.Vector3(3.58, 4.08, -1.58);
+    const sunGroup = new THREE.Group();
+    sunGroup.position.copy(sunPos);
+    scene.add(sunGroup);
+
+    const sunCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 32, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff8dc })
+    );
+    sunGroup.add(sunCore);
+
+    const sunInnerCorona = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexSun,
+        color: 0xfde047,
+        transparent: true,
+        opacity: 0.96,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    sunInnerCorona.scale.set(1.35, 1.35, 1);
+    sunGroup.add(sunInnerCorona);
+
+    const sunHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexSun,
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    sunHalo.scale.set(2.85, 2.85, 1);
+    sunGroup.add(sunHalo);
+
+    // Soft vertical fade texture so volumetric sunbeams dissolve smoothly with zero hard cone edges
+    function createSoftRayTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 128;
+      const g = c.getContext('2d');
+      const vGrad = g.createLinearGradient(0, 0, 0, 128);
+      vGrad.addColorStop(0.0, 'rgba(254, 243, 199, 0.0)');
+      vGrad.addColorStop(0.18, 'rgba(253, 224, 71, 0.85)');
+      vGrad.addColorStop(0.68, 'rgba(251, 191, 36, 0.42)');
+      vGrad.addColorStop(1.0, 'rgba(251, 191, 36, 0.0)');
+      g.fillStyle = vGrad;
+      g.fillRect(0, 0, 64, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const rayFadeTex = createSoftRayTexture();
+    const rayTargets = [
+      new THREE.Vector3(2.32, 0.02, 0.25),
+      new THREE.Vector3(2.98, 0.02, 0.02),
+      new THREE.Vector3(3.48, 0.02, 0.48)
+    ];
+    const solarRays = [];
+    rayTargets.forEach((tgt) => {
+      const diff = tgt.clone().sub(sunPos);
+      const len = diff.length();
+      const rayGeo = new THREE.CylinderGeometry(0.12, 0.65, len, 20, 1, true);
+      const rayMat = new THREE.MeshBasicMaterial({
+        map: rayFadeTex,
+        color: 0xfde68a,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const rayMesh = new THREE.Mesh(rayGeo, rayMat);
+      rayMesh.position.copy(sunPos).add(diff.clone().multiplyScalar(0.5));
+      rayMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), diff.clone().normalize());
+      scene.add(rayMesh);
+      solarRays.push(rayMesh);
+    });
+
+    // Animated golden photon sparks streaming down sunbeams into the ocean
+    const photonCount = 42;
+    const photonData = [];
+    const photonPos = new Float32Array(photonCount * 3);
+    for (let i = 0; i < photonCount; i++) {
+      const tgt = rayTargets[i % rayTargets.length];
+      photonData.push({
+        tgt,
+        prog: Math.random(),
+        spd: 0.35 + Math.random() * 0.25,
+        jx: (Math.random() - 0.5) * 0.32,
+        jz: (Math.random() - 0.5) * 0.32
+      });
+    }
+    const photonGeo = new THREE.BufferGeometry();
+    photonGeo.setAttribute('position', new THREE.BufferAttribute(photonPos, 3));
+    const photonPoints = new THREE.Points(
+      photonGeo,
+      new THREE.PointsMaterial({
+        map: glowTexSun,
+        color: 0xfef08a,
+        size: 0.11,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(photonPoints);
+
+    // =========================================================================
+    // 8. SMOOTH VOLUMETRIC CUMULUS & GLACIATED STORM CLOUD DECK (STAGES 11 & 12)
+    // =========================================================================
+    const cloudsGroup = new THREE.Group();
+    scene.add(cloudsGroup);
+
+    // Crisp flat-bottomed Lifting Condensation Level (LCL) subtle atmospheric shelf indicator
+    const lclPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.8, 2.3),
+      new THREE.MeshBasicMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.04,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    lclPlane.rotation.x = -Math.PI * 0.5;
+    lclPlane.position.set(-0.85, 2.72, -0.15);
+    cloudsGroup.add(lclPlane);
+
+    // Build an organic billowing sphere geometry (high-segment, gently perturbed, smooth shaded)
+    const smoothCloudGeo = new THREE.SphereGeometry(1, 28, 20);
+    {
+      const cp = smoothCloudGeo.attributes.position;
+      for (let i = 0; i < cp.count; i++) {
+        const vx = cp.getX(i);
+        const vy = cp.getY(i);
+        const vz = cp.getZ(i);
+        const billow =
+          1.0 +
+          0.075 * Math.sin(vx * 4.2 + vy * 3.1) * Math.cos(vz * 3.8) +
+          0.04 * Math.cos(vx * 7.5 - vz * 6.2);
+        // Slightly flatten underside to mirror the crisp Lifting Condensation Level base
+        const flatBot = vy < -0.2 ? 0.72 : 1.0;
+        cp.setXYZ(i, vx * billow, vy * billow * flatBot, vz * billow);
+      }
+      smoothCloudGeo.computeVertexNormals();
+    }
+
+    const cloudPuffSpecs = [
+      // Coastal fair-weather cumulus growing above LCL (Stage 11)
+      { x: 1.62, y: 2.86, z: -0.26, rx: 0.42, ry: 0.25, rz: 0.38, col: 0xf1f5f9, op: 0.9 },
+      { x: 1.24, y: 2.94, z: -0.14, rx: 0.48, ry: 0.32, rz: 0.44, col: 0xf8fafc, op: 0.92 },
+      { x: 0.95, y: 3.12, z: -0.22, rx: 0.44, ry: 0.34, rz: 0.42, col: 0xffffff, op: 0.94 },
+      { x: 0.62, y: 3.16, z: -0.18, rx: 0.54, ry: 0.42, rz: 0.48, col: 0xf8fafc, op: 0.94 },
+      { x: 0.85, y: 2.86, z: 0.14, rx: 0.48, ry: 0.24, rz: 0.38, col: 0xcbd5e1, op: 0.9 },
+
+      // Smooth silver-blue transition bridge into storm cloud
+      { x: 0.18, y: 3.24, z: -0.26, rx: 0.62, ry: 0.46, rz: 0.54, col: 0xe2e8f0, op: 0.94 },
+      { x: 0.24, y: 2.92, z: 0.08, rx: 0.56, ry: 0.28, rz: 0.48, col: 0x94a3b8, op: 0.92 },
+      { x: -0.28, y: 3.18, z: -0.12, rx: 0.64, ry: 0.44, rz: 0.56, col: 0xcbd5e1, op: 0.94 },
+      { x: -0.35, y: 2.88, z: 0.18, rx: 0.64, ry: 0.28, rz: 0.52, col: 0x64748b, op: 0.94 },
+
+      // Dense Rain-Heavy Cumulonimbus Storm Base (Stage 12 / above Stage 1)
+      { x: -0.92, y: 2.86, z: 0.16, rx: 0.72, ry: 0.28, rz: 0.58, col: 0x475569, op: 0.95 },
+      { x: -1.52, y: 2.84, z: 0.1, rx: 0.78, ry: 0.28, rz: 0.6, col: 0x3b4a62, op: 0.96 },
+      { x: -2.18, y: 2.9, z: -0.06, rx: 0.72, ry: 0.3, rz: 0.56, col: 0x475569, op: 0.94 },
+      { x: -1.25, y: 3.06, z: 0.22, rx: 0.66, ry: 0.32, rz: 0.48, col: 0x64748b, op: 0.93 },
+
+      // Towering Mid-Cloud Billows
+      { x: -0.88, y: 3.38, z: -0.16, rx: 0.68, ry: 0.5, rz: 0.58, col: 0xdbeafe, op: 0.94 },
+      { x: -1.48, y: 3.44, z: -0.18, rx: 0.74, ry: 0.54, rz: 0.62, col: 0xe2e8f0, op: 0.95 },
+      { x: -2.08, y: 3.36, z: -0.24, rx: 0.66, ry: 0.46, rz: 0.54, col: 0xcbd5e1, op: 0.93 },
+      { x: -2.58, y: 3.22, z: -0.28, rx: 0.58, ry: 0.36, rz: 0.48, col: 0x94a3b8, op: 0.9 },
+
+      // Cold Glaciated Anvil & Crown (T < 0°C Bergeron-Findeisen zone!)
+      { x: -1.18, y: 3.84, z: -0.22, rx: 0.72, ry: 0.36, rz: 0.56, col: 0xf8fafc, op: 0.92 },
+      { x: -1.78, y: 3.88, z: -0.26, rx: 0.78, ry: 0.34, rz: 0.58, col: 0xf0f9ff, op: 0.92 },
+      { x: -2.42, y: 3.64, z: -0.32, rx: 0.76, ry: 0.3, rz: 0.52, col: 0xe0f2fe, op: 0.9 }
+    ];
+
+    const cloudPuffs = [];
+    cloudPuffSpecs.forEach((sp, idx) => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: sp.col,
+        emissive: sp.y > 3.5 ? 0x7dd3fc : 0x1e293b,
+        emissiveIntensity: sp.y > 3.5 ? 0.16 : 0.08,
+        roughness: 0.95,
+        metalness: 0.0,
+        transparent: true,
+        opacity: sp.op
+      });
+      const mesh = new THREE.Mesh(smoothCloudGeo, mat);
+      mesh.position.set(sp.x, sp.y, sp.z);
+      mesh.scale.set(sp.rx, sp.ry, sp.rz);
+      cloudsGroup.add(mesh);
+      cloudPuffs.push({ mesh, baseX: sp.x, baseY: sp.y, phase: idx * 0.75 });
+    });
+
+    // Soft atmospheric mist wisps hugging the cloud edges for volumetric softness
+    const mistCoords = [
+      [1.35, 2.92, 0.24, 1.15], [0.42, 3.1, 0.3, 1.35], [-0.95, 3.25, 0.45, 1.55],
+      [-1.85, 3.35, 0.36, 1.55], [-1.52, 3.86, 0.15, 1.45]
+    ];
+    mistCoords.forEach(([mx, my, mz, ms]) => {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTexWhite,
+          color: 0xe0f2fe,
+          transparent: true,
+          opacity: 0.14,
+          depthWrite: false
+        })
+      );
+      sp.position.set(mx, my, mz);
+      sp.scale.set(ms * 1.4, ms * 0.72, 1);
+      cloudsGroup.add(sp);
+    });
+
+    // Internal Storm Cloud Lightning Glow Light (flashes subtly in Stage 12!)
+    const stormLightning = new THREE.PointLight(0xd8b4fe, 0, 5.2);
+    stormLightning.position.set(-1.42, 3.25, -0.05);
+    scene.add(stormLightning);
+
+    // =========================================================================
+    // 9. LIVE PHYSICAL PARTICLE SYSTEMS (ALL HYDROLOGICAL PROCESSES)
+    // =========================================================================
+    // 9A. Falling Rain Streaks (Stage 1)
+    const rainCount = 240;
+    const rainData = [];
+    const rainPositions = new Float32Array(rainCount * 6); // 2 vertices per streak
+    for (let i = 0; i < rainCount; i++) {
+      const rx = -2.35 + Math.random() * 2.15;
+      const rz = -0.78 + Math.random() * 1.72;
+      const groundY = getTerrainY(rx, rz);
+      const topY = 2.74 + Math.random() * 0.12;
+      const y = groundY + Math.random() * (topY - groundY);
+      rainData.push({ x: rx, y, z: rz, topY, groundY, spd: 2.8 + Math.random() * 1.4 });
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainLines = new THREE.LineSegments(
+      rainGeo,
+      new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.62, depthWrite: false })
+    );
+    scene.add(rainLines);
+
+    // 9B. Drifting Alpine Snowflakes (Stage 3)
+    const snowCount = 135;
+    const snowData = [];
+    const snowPositions = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      const sx = -4.05 + Math.random() * 1.75;
+      const sz = -1.25 + Math.random() * 2.15;
+      const groundY = getTerrainY(sx, sz) + 0.05;
+      const topY = 2.95 + Math.random() * 0.35;
+      const y = groundY + Math.random() * Math.max(0.25, topY - groundY);
+      snowData.push({ x: sx, y, z: sz, topY, groundY, spd: 0.36 + Math.random() * 0.28, ph: Math.random() * 6.28 });
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+    const snowPoints = new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({
+        map: glowTexWhite,
+        color: 0xe0f2fe,
+        size: 0.095,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false
+      })
+    );
+    scene.add(snowPoints);
+
+    // 9C. Rising Ocean Evaporation & Advection Vapor Particles (Stages 9 & 10)
+    const evapCount = 175;
+    const evapData = [];
+    const evapPositions = new Float32Array(evapCount * 3);
+    for (let i = 0; i < evapCount; i++) {
+      const x0 = 1.45 + Math.random() * 2.45;
+      const z0 = -1.35 + Math.random() * 2.7;
+      evapData.push({
+        x0,
+        z0,
+        prog: Math.random(),
+        spd: 0.14 + Math.random() * 0.11,
+        swirl: Math.random() * 6.28
+      });
+    }
+    const evapGeo = new THREE.BufferGeometry();
+    evapGeo.setAttribute('position', new THREE.BufferAttribute(evapPositions, 3));
+    const evapPoints = new THREE.Points(
+      evapGeo,
+      new THREE.PointsMaterial({
+        map: glowTexSun,
+        color: 0xfde68a,
+        size: 0.125,
+        transparent: true,
+        opacity: 0.62,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(evapPoints);
+
+    // 9D. Forest & Hero Tree Transpiration Vapor Wisps (Stage 5)
+    const transpCount = 72;
+    const transpData = [];
+    const transpPositions = new Float32Array(transpCount * 3);
+    for (let i = 0; i < transpCount; i++) {
+      const fromHero = i < 28;
+      const x0 = fromHero ? heroTreeX + (Math.random() - 0.5) * 0.45 : -2.45 + Math.random() * 1.9;
+      const z0 = fromHero ? heroTreeZ + (Math.random() - 0.5) * 0.45 : 0.25 + Math.random() * 1.45;
+      const y0 = getTerrainY(x0, z0) + (fromHero ? 0.65 : 0.35);
+      transpData.push({ x0, y0, z0, prog: Math.random(), spd: 0.15 + Math.random() * 0.1, ph: Math.random() * 6.28 });
+    }
+    const transpGeo = new THREE.BufferGeometry();
+    transpGeo.setAttribute('position', new THREE.BufferAttribute(transpPositions, 3));
+    const transpPoints = new THREE.Points(
+      transpGeo,
+      new THREE.PointsMaterial({
+        map: glowTexCyan,
+        color: 0x34d399,
+        size: 0.11,
+        transparent: true,
+        opacity: 0.62,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(transpPoints);
+
+    // 9E. Flowing River Current Sparkles (Stage 7)
+    const riverPartCount = 110;
+    const riverPartData = [];
+    const riverPartPos = new Float32Array(riverPartCount * 3);
+    for (let i = 0; i < riverPartCount; i++) {
+      riverPartData.push({
+        prog: Math.random(),
+        lateral: (Math.random() - 0.5) * 1.35,
+        spd: 0.14 + Math.random() * 0.08
+      });
+    }
+    const riverPartGeo = new THREE.BufferGeometry();
+    riverPartGeo.setAttribute('position', new THREE.BufferAttribute(riverPartPos, 3));
+    const riverPartPoints = new THREE.Points(
+      riverPartGeo,
+      new THREE.PointsMaterial({
+        map: glowTexCyan,
+        color: 0xbae6fd,
+        size: 0.1,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(riverPartPoints);
+
+    // 9F. Subsurface Percolation & Deep Aquifer Darcy Flow Particles (Stages 4 & 6)
+    const gwCount = 130;
+    const gwData = [];
+    const gwPositions = new Float32Array(gwCount * 3);
+    for (let i = 0; i < gwCount; i++) {
+      const isVadose = i < 48;
+      gwData.push({
+        isVadose,
+        x: isVadose ? -2.95 + Math.random() * 2.4 : -3.4 + Math.random() * 5.2,
+        z: isVadose ? 1.85 + Math.random() * 0.58 : 1.95 + Math.random() * 0.48,
+        prog: Math.random(),
+        spd: isVadose ? 0.16 + Math.random() * 0.1 : 0.065 + Math.random() * 0.04
+      });
+    }
+    const gwGeo = new THREE.BufferGeometry();
+    gwGeo.setAttribute('position', new THREE.BufferAttribute(gwPositions, 3));
+    const gwPoints = new THREE.Points(
+      gwGeo,
+      new THREE.PointsMaterial({
+        map: glowTexCyan,
+        color: 0x2dd4bf,
+        size: 0.11,
+        transparent: true,
+        opacity: 0.88,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(gwPoints);
+
+    // =========================================================================
+    // 10. GLOWING CAUSAL WATER PATHWAYS, MOVING CHEVRONS & 12 CLICKABLE NODES
+    // =========================================================================
+    const pathwaysGroup = new THREE.Group();
+    scene.add(pathwaysGroup);
+
+    const pathwayVisuals = [];
+    const animatedPulses = [];
+    const coneGeo = new THREE.ConeGeometry(0.042, 0.12, 8);
+    coneGeo.rotateX(Math.PI * 0.5);
+
+    PATHWAYS.forEach((pw) => {
+      const curve = new THREE.CatmullRomCurve3(pw.points.map((p) => new THREE.Vector3(...p)));
+      const tubeRadius = pw.isMain ? 0.015 : 0.01;
+      const tubeGeo = new THREE.TubeGeometry(curve, 38, tubeRadius, 6, false);
+      const baseOpacity = pw.isMain ? 0.42 : 0.24;
+      const tubeMat = new THREE.MeshBasicMaterial({
+        color: pw.color,
+        transparent: true,
+        opacity: baseOpacity,
+        depthWrite: false
+      });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      pathwaysGroup.add(tubeMesh);
+
+      const pwPulses = [];
+      for (let k = 0; k < pw.pulses; k++) {
+        const arrowMat = new THREE.MeshBasicMaterial({
+          color: pw.color,
+          transparent: true,
+          opacity: pw.isMain ? 0.95 : 0.72,
+          depthWrite: false
+        });
+        const arrowMesh = new THREE.Mesh(coneGeo, arrowMat);
+        pathwaysGroup.add(arrowMesh);
+        const pulseObj = {
+          mesh: arrowMesh,
+          mat: arrowMat,
+          curve,
+          offset: k / pw.pulses,
+          speed: pw.speed,
+          from: pw.from,
+          to: pw.to,
+          isMain: pw.isMain
+        };
+        animatedPulses.push(pulseObj);
+        pwPulses.push(pulseObj);
+      }
+
+      pathwayVisuals.push({ pw, tubeMesh, tubeMat, baseOpacity, pulses: pwPulses });
+    });
+
+    // Clickable 3D Indicator Orbs + Halo Rings + Projected 2D Badges + Top HUD Pills
+    const clickableOrbs = [];
+    const indicatorObjects = [];
+    const stepNavBar = document.getElementById('step-nav-bar');
+
+    STEPS.forEach((step) => {
+      const anchorVec = new THREE.Vector3(...step.anchor);
+      const orbGroup = new THREE.Group();
+      orbGroup.position.copy(anchorVec);
+      scene.add(orbGroup);
+
+      // Slightly larger invisible hit sphere for easy clicking
+      const hitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 12, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.userData = { stepId: step.id };
+      orbGroup.add(hitMesh);
+      clickableOrbs.push(hitMesh);
+
+      const coreMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.082, 16, 16),
+        new THREE.MeshBasicMaterial({ color: step.hex })
+      );
+      coreMesh.userData = { stepId: step.id };
+      orbGroup.add(coreMesh);
+      clickableOrbs.push(coreMesh);
+
+      const ringMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.11, 0.145, 24),
+        new THREE.MeshBasicMaterial({
+          color: step.hex,
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      orbGroup.add(ringMesh);
+
+      // Projected 2D HTML Badge
+      const badge = document.createElement('button');
+      badge.className = 'node-badge';
+      const numStr = step.id < 10 ? `0${step.id}` : String(step.id);
+      badge.innerHTML = `<span class="node-num" style="background:${step.color}">${numStr}</span><span>${step.shortLabel}</span>`;
+      badge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stopGuidedTour();
+        selectStep(step.id, true);
+      });
+      markersLayer.appendChild(badge);
+
+      // Top HUD Quick-Select Pill
+      const pill = document.createElement('button');
+      pill.className = 'step-pill';
+      pill.innerHTML = `<span class="dot" style="background:${step.color}"></span>${step.id}`;
+      pill.title = `${numStr}. ${step.title}`;
+      pill.addEventListener('click', () => {
+        stopGuidedTour();
+        selectStep(step.id, true);
+      });
+      stepNavBar.appendChild(pill);
+
+      indicatorObjects.push({
+        step,
+        anchorVec,
+        orbGroup,
+        coreMesh,
+        ringMesh,
+        badge,
+        pill
+      });
+    });
+
+    // =========================================================================
+    // 11. SIDEBAR MICRO-DIAGRAM HI-DPI CANVAS + INTERACTION STATE
+    // =========================================================================
+    const microCanvas = document.getElementById('micro-canvas');
+    const mCtx = microCanvas.getContext('2d');
+    const MICRO_LOGICAL_W = 384;
+    const MICRO_LOGICAL_H = 158;
+
+    function configureMicroCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      microCanvas.width = Math.round(MICRO_LOGICAL_W * dpr);
+      microCanvas.height = Math.round(MICRO_LOGICAL_H * dpr);
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    configureMicroCanvas();
+
+    let activeStepId = null;
+    let camTransition = null;
+    let isPlaying = true;
+    let simSpeed = 1.0;
+    let isXRay = false;
+    let showPathways = true;
+    let showLabels = true;
+    let tourTimer = null;
+
+    const sidebar = document.getElementById('sidebar');
+    const sbKicker = document.getElementById('sb-kicker');
+    const sbTitle = document.getElementById('sb-title');
+    const sbDiagTitle = document.getElementById('sb-diag-title');
+    const sbDiagScale = document.getElementById('sb-diag-scale');
+    const sbLayer = document.getElementById('sb-layer');
+    const sbScale = document.getElementById('sb-scale');
+    const sbRate = document.getElementById('sb-rate');
+    const sbFlux = document.getElementById('sb-flux');
+    const sbSummary = document.getElementById('sb-summary');
+    const sbDetails = document.getElementById('sb-details');
+    const sbBranches = document.getElementById('sb-branches');
+    const sbFooterIdx = document.getElementById('sb-footer-idx');
+
+    const btnPlay = document.getElementById('btn-play');
+    const btnTour = document.getElementById('btn-tour');
+    const btnXRay = document.getElementById('btn-xray');
+    const btnPathways = document.getElementById('btn-pathways');
+    const btnLabels = document.getElementById('btn-labels');
+    const sliderSpeed = document.getElementById('slider-speed');
+    const lblSpeed = document.getElementById('lbl-speed');
+
+    function setXRayMode(enabled) {
+      isXRay = enabled;
+      btnXRay.classList.toggle('active', isXRay);
+      terrainMat.transparent = isXRay;
+      terrainMat.opacity = isXRay ? 0.32 : 1.0;
+      terrainMat.depthWrite = !isXRay;
+      terrainMat.needsUpdate = true;
+      terrainWireMat.opacity = isXRay ? 0.18 : 0.065;
+      waterTableSheet.material.opacity = isXRay ? 0.38 : 0.14;
+      frontXRayMats.forEach((entry) => {
+        entry.mat.transparent = true;
+        entry.mat.opacity = isXRay ? entry.xrayOp : entry.normalOp;
+        entry.mat.depthWrite = !isXRay && entry.normalOp > 0.85;
+        entry.mat.needsUpdate = true;
+      });
+      darcyRibbonMats.forEach((m) => {
+        m.opacity = isXRay ? 0.85 : 0.42;
+      });
+    }
+
+    function syncUrlState(stepId) {
+      try {
+        const url = new URL(window.location.href);
+        if (stepId) {
+          url.searchParams.set('step', String(stepId));
+          url.hash = `step-${stepId}`;
+        } else {
+          url.searchParams.delete('step');
+          url.hash = '';
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {
+        if (stepId) window.location.hash = `step-${stepId}`;
+      }
+    }
+
+    function selectStep(stepId, updateHistory = true) {
+      const step = STEPS.find((s) => s.id === stepId);
+      if (!step) return;
+
+      activeStepId = step.id;
+      const numStr = step.id < 10 ? `0${step.id}` : String(step.id);
+
+      sbKicker.textContent = `STAGE ${numStr} / 12 · ${step.phaseGroup.toUpperCase()}`;
+      sbKicker.style.color = step.color;
+      sbTitle.textContent = step.title;
+      sbDiagTitle.textContent = step.diagTitle;
+      sbDiagScale.textContent = step.diagScale;
+      sbLayer.textContent = step.layer;
+      sbScale.textContent = step.scale;
+      sbRate.textContent = step.rate;
+      sbFlux.textContent = step.flux;
+      sbSummary.textContent = step.summary;
+      sbFooterIdx.textContent = `${step.id} of ${STEPS.length}`;
+
+      sbDetails.innerHTML = '';
+      step.details.forEach((html) => {
+        const li = document.createElement('li');
+        li.style.borderLeftColor = step.color;
+        li.innerHTML = html;
+        sbDetails.appendChild(li);
+      });
+
+      // Render clickable branching outgoing hydrological pathways
+      sbBranches.innerHTML = '';
+      step.nextIds.forEach((nid) => {
+        const target = STEPS.find((s) => s.id === nid);
+        if (!target) return;
+        const btn = document.createElement('button');
+        btn.className = 'branch-pill';
+        const nStr = target.id < 10 ? `0${target.id}` : String(target.id);
+        btn.innerHTML = `<span class="branch-dot" style="background:${target.color}"></span>${nStr} ${target.shortLabel} &rarr;`;
+        btn.addEventListener('click', () => {
+          stopGuidedTour();
+          selectStep(target.id, true);
+        });
+        sbBranches.appendChild(btn);
+      });
+
+      sidebar.classList.add('open');
+      document.body.classList.add('sidebar-open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      sidebar.querySelector('.sidebar-body').scrollTop = 0;
+
+      // Highlight connected steps & pathways
+      const relatedSet = new Set([step.id, ...step.nextIds]);
+      indicatorObjects.forEach((obj) => {
+        const isAct = obj.step.id === step.id;
+        obj.badge.classList.toggle('active', isAct);
+        obj.badge.classList.toggle('dimmed', !relatedSet.has(obj.step.id));
+        obj.pill.classList.toggle('active', isAct);
+      });
+
+      // Auto-hint X-Ray subtly for deep subsurface stages (4, 5, 6) unless user explicitly toggled
+      // (Keep X-Ray manual so camera cutaway view stays crisp—front cutaway face already reveals 4 & 6 clearly!)
+
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...step.camPos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...step.camTarget),
+        progress: 0
+      };
+
+      if (updateHistory) syncUrlState(step.id);
+    }
+
+    function clearSelection(updateHistory = true) {
+      activeStepId = null;
+      sidebar.classList.remove('open');
+      document.body.classList.remove('sidebar-open');
+      sidebar.setAttribute('aria-hidden', 'true');
+
+      indicatorObjects.forEach((obj) => {
+        obj.badge.classList.remove('active', 'dimmed');
+        obj.pill.classList.remove('active');
+      });
+
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: OVERVIEW_POS.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: OVERVIEW_TARGET.clone(),
+        progress: 0
+      };
+
+      if (updateHistory) syncUrlState(null);
+    }
+
+    function startGuidedTour() {
+      stopGuidedTour();
+      btnTour.classList.add('tour-on');
+      btnTour.textContent = 'Stop Tour';
+      if (!activeStepId) selectStep(1, true);
+      tourTimer = setInterval(() => {
+        const next = !activeStepId || activeStepId >= STEPS.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      }, 8500);
+    }
+
+    function stopGuidedTour() {
+      if (tourTimer) {
+        clearInterval(tourTimer);
+        tourTimer = null;
+      }
+      btnTour.classList.remove('tour-on');
+      btnTour.textContent = 'Guided Tour';
+    }
+
+    // Raycasting on 3D Indicator Orbs
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      camTransition = null;
+    });
+
+    renderer.domElement.addEventListener('wheel', () => {
+      camTransition = null;
+    }, { passive: true });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableOrbs, false);
+      if (hits.length > 0 && hits[0].object.userData.stepId) {
+        stopGuidedTour();
+        selectStep(hits[0].object.userData.stepId, true);
+      }
+    });
+
+    // HUD Controls & Keyboard Shortcuts
+    document.getElementById('btn-overview').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-close-sidebar').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-prev-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const prev = !activeStepId || activeStepId === 1 ? STEPS.length : activeStepId - 1;
+      selectStep(prev, true);
+    });
+    document.getElementById('btn-next-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const next = !activeStepId || activeStepId === STEPS.length ? 1 : activeStepId + 1;
+      selectStep(next, true);
+    });
+
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      btnPlay.classList.toggle('active', isPlaying);
+    });
+
+    btnTour.addEventListener('click', () => {
+      if (tourTimer) stopGuidedTour();
+      else startGuidedTour();
+    });
+
+    btnXRay.addEventListener('click', () => setXRayMode(!isXRay));
+
+    btnPathways.addEventListener('click', () => {
+      showPathways = !showPathways;
+      btnPathways.classList.toggle('active', showPathways);
+      pathwaysGroup.visible = showPathways;
+    });
+
+    btnLabels.addEventListener('click', () => {
+      showLabels = !showLabels;
+      btnLabels.classList.toggle('active', showLabels);
+      markersLayer.style.display = showLabels ? 'block' : 'none';
+    });
+
+    sliderSpeed.addEventListener('input', () => {
+      simSpeed = parseFloat(sliderSpeed.value);
+      lblSpeed.textContent = `${simSpeed.toFixed(1)}×`;
+    });
+
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      const toast = document.getElementById('toast');
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.textContent = `Copied deep link for Stage ${activeStepId}`;
+      } catch (_) {
+        toast.textContent = `Share URL: ?step=${activeStepId}`;
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2300);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') {
+        stopGuidedTour();
+        clearSelection(true);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        isPlaying = !isPlaying;
+        btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+        btnPlay.classList.toggle('active', isPlaying);
+      } else if (e.key === 'x' || e.key === 'X') {
+        setXRayMode(!isXRay);
+      } else if (e.key >= '1' && e.key <= '9') {
+        stopGuidedTour();
+        selectStep(Number(e.key), true);
+      } else if (e.key === '0') {
+        stopGuidedTour();
+        selectStep(10, true);
+      } else if (e.key === '-') {
+        stopGuidedTour();
+        selectStep(11, true);
+      } else if (e.key === '=') {
+        stopGuidedTour();
+        selectStep(12, true);
+      } else if (e.key === 'ArrowRight') {
+        stopGuidedTour();
+        const next = !activeStepId || activeStepId === STEPS.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      } else if (e.key === 'ArrowLeft') {
+        stopGuidedTour();
+        const prev = !activeStepId || activeStepId === 1 ? STEPS.length : activeStepId - 1;
+        selectStep(prev, true);
+      }
+    });
+
+    // Check URL deep link on initial load (?step=N or #step-N)
+    function parseInitialDeepLink() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qStep = Number(params.get('step'));
+        if (qStep >= 1 && qStep <= STEPS.length) return qStep;
+      } catch (_) {}
+      const hashMatch = window.location.hash.match(/step-(\d+)/);
+      if (hashMatch) {
+        const n = Number(hashMatch[1]);
+        if (n >= 1 && n <= STEPS.length) return n;
+      }
+      return null;
+    }
+
+    const initialStep = parseInitialDeepLink();
+    if (initialStep) {
+      const targetStep = STEPS.find((s) => s.id === initialStep);
+      if (targetStep) {
+        camera.position.set(...targetStep.camPos);
+        controls.target.set(...targetStep.camTarget);
+        controls.update();
+        selectStep(initialStep, false);
+      }
+    }
+
+    // =========================================================================
+    // 12. RESIZE HANDLER & MAIN ANIMATION LOOP
+    // =========================================================================
+    function handleResize() {
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      configureMicroCanvas();
+    }
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(container);
+    }
+
+    const clock = new THREE.Clock();
+    const tempVec = new THREE.Vector3();
+    let simTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = isPlaying ? rawDt * simSpeed : 0;
+      simTime += dt;
+
+      // 1. Animate dynamic ocean swells
+      if (dt > 0) {
+        const oPos = oceanGeo.attributes.position;
+        for (let i = 0; i < oPos.count; i++) {
+          const ox = oPos.getX(i);
+          const oz = oPos.getZ(i);
+          const coastalDamp = Math.min(1, Math.max(0, (ox - BOUNDS.coastX) / 0.45));
+          const wave =
+            (Math.sin(ox * 2.8 - simTime * 2.4 + oz * 0.9) * 0.024 +
+              Math.cos(ox * 5.2 + oz * 2.6 - simTime * 3.1) * 0.012) *
+            coastalDamp;
+          oPos.setY(i, oceanBaseY[i] + wave);
+        }
+        oPos.needsUpdate = true;
+      }
+
+      // 2. Gentle Sun corona breathing, soft rays & falling golden photon sparks
+      const sunPulse = 1 + Math.sin(simTime * 1.8) * 0.06;
+      sunHalo.scale.set(2.85 * sunPulse, 2.85 * sunPulse, 1);
+      sunInnerCorona.scale.set(1.35 * (1 + Math.cos(simTime * 2.4) * 0.04), 1.35 * (1 + Math.cos(simTime * 2.4) * 0.04), 1);
+      solarRays.forEach((ray, i) => {
+        ray.material.opacity = 0.11 + 0.04 * Math.sin(simTime * 1.4 + i * 1.7);
+      });
+      if (dt > 0) {
+        const pAttr = photonGeo.attributes.position;
+        for (let i = 0; i < photonCount; i++) {
+          const pd = photonData[i];
+          pd.prog = (pd.prog + pd.spd * dt) % 1.0;
+          const p = pd.prog;
+          const idx = i * 3;
+          photonPos[idx] = sunPos.x + (pd.tgt.x - sunPos.x) * p + pd.jx * p;
+          photonPos[idx + 1] = sunPos.y + (pd.tgt.y - sunPos.y) * p;
+          photonPos[idx + 2] = sunPos.z + (pd.tgt.z - sunPos.z) * p + pd.jz * p;
+        }
+        pAttr.needsUpdate = true;
+      }
+
+      // 3. Subtle billowing drift on clouds + periodic internal storm lightning glow
+      cloudPuffs.forEach((cp) => {
+        cp.mesh.position.x = cp.baseX + Math.sin(simTime * 0.35 + cp.phase) * 0.06;
+        cp.mesh.position.y = cp.baseY + Math.cos(simTime * 0.55 + cp.phase) * 0.025;
+      });
+      const flashWave = Math.sin(simTime * 2.9) * Math.sin(simTime * 7.3) * Math.sin(simTime * 13.1);
+      stormLightning.intensity = flashWave > 0.72 ? (flashWave - 0.72) * 18.0 : 0;
+
+      // 4. Falling Rain Streaks (Stage 1)
+      if (dt > 0) {
+        const rAttr = rainGeo.attributes.position;
+        for (let i = 0; i < rainCount; i++) {
+          const d = rainData[i];
+          d.y -= d.spd * dt;
+          if (d.y < d.groundY) {
+            d.y = d.topY;
+          }
+          const idx = i * 6;
+          rainPositions[idx] = d.x;
+          rainPositions[idx + 1] = d.y;
+          rainPositions[idx + 2] = d.z;
+          rainPositions[idx + 3] = d.x + 0.015;
+          rainPositions[idx + 4] = Math.min(d.topY, d.y + 0.16);
+          rainPositions[idx + 5] = d.z;
+        }
+        rAttr.needsUpdate = true;
+
+        // 5. Drifting Alpine Snowflakes (Stage 3)
+        const sAttr = snowGeo.attributes.position;
+        for (let i = 0; i < snowCount; i++) {
+          const d = snowData[i];
+          d.y -= d.spd * dt;
+          if (d.y < d.groundY) {
+            d.y = d.topY;
+          }
+          const idx = i * 3;
+          snowPositions[idx] = d.x + Math.sin(simTime * 1.6 + d.ph) * 0.08;
+          snowPositions[idx + 1] = d.y;
+          snowPositions[idx + 2] = d.z + Math.cos(simTime * 1.3 + d.ph) * 0.06;
+        }
+        sAttr.needsUpdate = true;
+
+        // 6. Rising Ocean Evaporation -> Advecting Westward Toward Coastal Clouds (Stages 9 & 10)
+        const eAttr = evapGeo.attributes.position;
+        for (let i = 0; i < evapCount; i++) {
+          const d = evapData[i];
+          d.prog = (d.prog + d.spd * dt) % 1.0;
+          const p = d.prog;
+          // Rise upward over ocean, then curve westward on onshore winds into cloud base
+          const westShift = Math.pow(p, 1.8) * 2.15;
+          const idx = i * 3;
+          evapPositions[idx] = d.x0 - westShift + Math.sin(simTime * 1.8 + d.swirl) * 0.1;
+          evapPositions[idx + 1] = 0.05 + p * 2.75;
+          evapPositions[idx + 2] = d.z0 * (1 - p * 0.65) - 0.15 * p + Math.cos(simTime * 1.4 + d.swirl) * 0.08;
+        }
+        eAttr.needsUpdate = true;
+
+        // 7. Rising Forest Transpiration Vapor (Stage 5)
+        const tAttr = transpGeo.attributes.position;
+        for (let i = 0; i < transpCount; i++) {
+          const d = transpData[i];
+          d.prog = (d.prog + d.spd * dt) % 1.0;
+          const p = d.prog;
+          const idx = i * 3;
+          transpPositions[idx] = d.x0 + p * 1.15 + Math.sin(simTime * 2.2 + d.ph) * 0.07;
+          transpPositions[idx + 1] = d.y0 + p * (2.82 - d.y0);
+          transpPositions[idx + 2] = d.z0 * (1 - p * 0.72) + Math.cos(simTime * 1.8 + d.ph) * 0.06;
+        }
+        tAttr.needsUpdate = true;
+
+        // 8. Flowing Mountain Stream -> Lake -> Wetland -> Ocean Estuary Sparkles (Stage 7)
+        const rpAttr = riverPartGeo.attributes.position;
+        for (let i = 0; i < riverPartCount; i++) {
+          const d = riverPartData[i];
+          d.prog = (d.prog + d.spd * dt) % 1.0;
+          const rx = -2.38 + d.prog * 3.72;
+          const rz = getRiverZ(rx) + d.lateral * getRiverHalfWidth(rx) * 0.68;
+          const ry = getRiverSurfaceY(rx) + 0.025;
+          const idx = i * 3;
+          riverPartPos[idx] = rx;
+          riverPartPos[idx + 1] = ry;
+          riverPartPos[idx + 2] = rz;
+        }
+        rpAttr.needsUpdate = true;
+
+        // 9. Subsurface Vadose Percolation & Deep Saturated Aquifer Darcy Flow (Stages 4 & 6)
+        const gwAttr = gwGeo.attributes.position;
+        for (let i = 0; i < gwCount; i++) {
+          const d = gwData[i];
+          d.prog = (d.prog + d.spd * dt) % 1.0;
+          const idx = i * 3;
+          if (d.isVadose) {
+            // Slowly sinking through vadose soil from topsoil down to water table
+            const topY = getTerrainY(d.x, d.z) - 0.1;
+            const wtY = getWaterTableY(d.x, d.z);
+            gwPositions[idx] = d.x + Math.sin(d.prog * 6.28) * 0.03;
+            gwPositions[idx + 1] = topY - d.prog * Math.max(0.12, topY - wtY);
+            gwPositions[idx + 2] = d.z;
+          } else {
+            // Creeping laterally downhill through saturated sandstone aquifer to ocean seabed
+            const gx = -3.45 + d.prog * 5.65;
+            const topAq = Math.min(getTerrainY(gx, d.z) - 0.08, getWaterTableY(gx, d.z) - 0.06);
+            const botAq = getAquiferBottomY(gx, d.z) + 0.08;
+            const depthFrac = 0.25 + ((i * 17) % 10) / 15;
+            gwPositions[idx] = gx;
+            gwPositions[idx + 1] = botAq + (topAq - botAq) * depthFrac;
+            gwPositions[idx + 2] = d.z;
+          }
+        }
+        gwAttr.needsUpdate = true;
+      }
+
+      // 10. Highlight & Animate Causal Pathway Chevrons
+      pathwayVisuals.forEach(({ pw, tubeMat, baseOpacity, pulses }) => {
+        const isConnected = activeStepId && (pw.from === activeStepId || pw.to === activeStepId);
+        if (activeStepId) {
+          tubeMat.opacity = isConnected ? 0.82 : 0.11;
+        } else {
+          tubeMat.opacity = baseOpacity;
+        }
+
+        pulses.forEach((p) => {
+          const mult = isConnected ? 1.55 : 1.0;
+          p.offset = (p.offset + dt * p.speed * mult) % 1.0;
+          const pos = p.curve.getPointAt(p.offset);
+          const tangent = p.curve.getTangentAt(p.offset);
+          p.mesh.position.copy(pos);
+          p.mesh.lookAt(pos.clone().add(tangent));
+          p.mesh.scale.setScalar(isConnected ? 1.38 : 0.95);
+          p.mat.opacity = activeStepId ? (isConnected ? 1.0 : 0.2) : p.isMain ? 0.92 : 0.65;
+        });
+      });
+
+      // 11. Smooth Cinematic Camera Choreography
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + rawDt * 1.55);
+        const t = camTransition.progress;
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (t >= 1) camTransition = null;
+      }
+
+      controls.update();
+
+      // 12. Billboard 3D Indicator Rings & Project 2D Node Badges
+      const widthHalf = Math.max(1, container.clientWidth) * 0.5;
+      const heightHalf = Math.max(1, container.clientHeight) * 0.5;
+
+      indicatorObjects.forEach((obj, idx) => {
+        obj.ringMesh.lookAt(camera.position);
+        const isAct = activeStepId === obj.step.id;
+        const ringPulse = (isAct ? 1.42 : 1.0) + Math.sin(simTime * 3.2 + idx) * 0.14;
+        obj.ringMesh.scale.setScalar(ringPulse);
+
+        if (showLabels) {
+          tempVec.copy(obj.anchorVec).project(camera);
+          if (tempVec.z > 1) {
+            obj.badge.style.visibility = 'hidden';
+            obj.badge.style.pointerEvents = 'none';
+          } else {
+            const sx = tempVec.x * widthHalf + widthHalf;
+            const sy = -(tempVec.y * heightHalf) + heightHalf - 22;
+            obj.badge.style.left = `${sx}px`;
+            obj.badge.style.top = `${sy}px`;
+            obj.badge.style.visibility = 'visible';
+            obj.badge.style.pointerEvents = 'auto';
+          }
+        }
+      });
+
+      // 13. Render Live Sidebar Base-Reality Micro-Diagram
+      if (activeStepId) {
+        DIAGRAMS.draw(mCtx, activeStepId, simTime, MICRO_LOGICAL_W, MICRO_LOGICAL_H);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
