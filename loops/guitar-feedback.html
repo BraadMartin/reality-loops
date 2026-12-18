@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guitar Feedback — Reality Loops</title>
+  <meta name="description" content="Explore the 8-stage guitar feedback loop: string vibration, magnetic pickup induction, amplifier gain, speaker radiation, and acoustic coupling that lets a note sustain or howl on its own.">
+  <meta property="og:title" content="Guitar Feedback — Interactive 3D Base-Reality Visualization">
+  <meta property="og:description" content="Watch string, pickup, amp, and speaker chase each other until the note sustains or howls.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg-deep: #04070f;
+      --bg-panel: rgba(8, 14, 28, 0.86);
+      --bg-panel-solid: rgba(7, 13, 26, 0.94);
+      --border-subtle: rgba(110, 195, 255, 0.22);
+      --border-bright: rgba(110, 225, 255, 0.56);
+      --text-main: #eaf4ff;
+      --text-muted: #93adc9;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-violet: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+      --inst-accent: #fb923c;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 38% 30%, #1a120c 0%, #070b14 62%, #02040a 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas { display: block; }
+
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-top-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .back-home-link {
+      pointer-events: auto;
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .back-home-link:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(18, 32, 60, 0.92);
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--inst-accent);
+      box-shadow: 0 0 10px var(--inst-accent), 0 0 22px var(--inst-accent);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.78; }
+      50% { transform: scale(1.24); opacity: 1; }
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f4f9ff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .step-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 5px 7px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-pill {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-pill:hover {
+      border-color: var(--border-bright);
+      color: #ffffff;
+      background: rgba(30, 48, 82, 0.88);
+      transform: translateY(-1px);
+    }
+
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.36);
+    }
+
+    .step-pill .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .overview-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-right: 2px;
+    }
+
+    .overview-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--border-bright);
+    }
+
+    #markers-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .node-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 999px;
+      background: rgba(6, 12, 24, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      color: #f0f8ff;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.22s ease;
+    }
+
+    .node-badge:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #ffffff;
+      background: rgba(14, 28, 54, 0.96);
+      z-index: 16;
+    }
+
+    .node-badge.active {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: rgba(16, 38, 72, 0.97);
+      border-color: #ffffff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.68);
+      z-index: 18;
+    }
+
+    .node-badge.dimmed { opacity: 0.38 !important; }
+
+    .node-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #030712;
+      flex-shrink: 0;
+    }
+
+    .hud-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 470px;
+      transition: opacity 0.25s ease;
+    }
+
+    .telemetry-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .telemetry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .note-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #f8fbff;
+      font-weight: 700;
+    }
+
+    .note-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(251, 146, 60, 0.18);
+      border: 1px solid var(--inst-accent);
+      color: #fff7ed;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .telemetry-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .regime-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .regime-pill.decay { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+    .regime-pill.sustain { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.14); }
+    .regime-pill.howl { color: #fda4af; border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.16); }
+
+    .loop-sliders {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 4px 8px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .loop-sliders input { width: 100%; accent-color: var(--inst-accent); cursor: pointer; }
+
+    .hint-pill {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: fit-content;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .controls-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 6px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+      transition: right 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.sidebar-open .controls-dock { right: 476px; }
+
+    .dock-group { display: inline-flex; align-items: center; gap: 5px; }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 3px;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(26, 44, 78, 0.85);
+    }
+
+    .dock-btn.active {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
+    }
+
+    .dock-btn.audio-on {
+      color: #ecfdf5;
+      background: rgba(52, 211, 153, 0.22);
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+    }
+
+    .dock-btn.tour-on {
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+    }
+
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      min-width: 32px;
+    }
+
+    .dock-slider { width: 68px; accent-color: var(--accent-cyan); cursor: pointer; }
+
+    .sidebar {
+      position: fixed;
+      top: 74px;
+      right: 16px;
+      bottom: 16px;
+      width: min(444px, calc(100vw - 32px));
+      z-index: 30;
+      background: var(--bg-panel-solid);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      box-shadow: -12px 16px 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 32px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-header {
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scope-pill {
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
+      text-transform: none;
+    }
+
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #f8fbff;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .sidebar-body {
+      padding: 14px 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      user-select: text;
+    }
+
+    .sidebar-body::-webkit-scrollbar { width: 6px; }
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .diagram-card {
+      background: rgba(3, 8, 18, 0.9);
+      border: 1px solid rgba(110, 195, 255, 0.24);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 13px;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #micro-canvas {
+      width: 100%;
+      height: 158px;
+      border-radius: 8px;
+      background: #02060f;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      font-weight: 700;
+      color: #f0f9ff;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .instrument-callout {
+      background: rgba(251, 146, 60, 0.08);
+      border: 1px solid rgba(251, 146, 60, 0.32);
+      border-left: 3.5px solid var(--inst-accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0;
+    }
+
+    .callout-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--inst-accent);
+      margin-bottom: 4px;
+    }
+
+    .callout-text { font-size: 12.6px; line-height: 1.54; color: #f1f5f9; }
+
+    .section-heading {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      margin: 13px 0 6px;
+    }
+
+    .prose { font-size: 13.1px; line-height: 1.6; color: #d7e6f7; margin-bottom: 10px; }
+
+    .mechanisms-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mechanisms-list li {
+      font-size: 12.6px;
+      line-height: 1.54;
+      color: #cfe0f5;
+      padding: 9px 11px;
+      background: rgba(15, 25, 45, 0.58);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 9px 9px 0;
+    }
+
+    .mechanisms-list strong { color: #ffffff; font-weight: 600; }
+
+    .branch-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .branch-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 28, 52, 0.8);
+      border: 1px solid rgba(110, 195, 255, 0.28);
+      color: #e2f1ff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .branch-pill:hover {
+      background: rgba(34, 64, 108, 0.92);
+      border-color: var(--border-bright);
+    }
+
+    .branch-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    .sidebar-footer {
+      padding: 11px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(5, 10, 20, 0.78);
+    }
+
+    .nav-step-btn {
+      appearance: none;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: rgba(30, 58, 95, 0.45);
+      color: #f0f9ff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-step-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent-cyan);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-teal);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #webgl-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #04070f;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-box {
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    @media (max-width: 1720px) {
+      body.sidebar-open .hint-pill { display: none; }
+      body.sidebar-open .hud-bottom-left { bottom: 66px; left: 16px; }
+      body.sidebar-open .toast { bottom: 146px; }
+    }
+
+    @media (max-width: 1180px) {
+      .hint-pill { display: none; }
+      body.sidebar-open .hud-bottom-left { opacity: 0; pointer-events: none; }
+      body.sidebar-open .controls-dock {
+        right: auto;
+        bottom: 12px;
+        left: 12px;
+        max-width: calc(100vw - 472px);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hud-bottom-left { display: none; }
+      .controls-dock {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+        padding: 5px 8px;
+      }
+      body.sidebar-open .controls-dock { display: none; }
+      .sidebar {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 60vh;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="markers-layer"></div>
+
+  <header class="hud-top">
+    <div class="hud-top-left">
+      <a class="back-home-link" href="../index.html" title="Back to Reality Loops Catalog">&larr; Loops</a>
+      <div class="brand-card">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">Guitar Feedback</div>
+          <div class="brand-sub">String &rarr; Pickup &rarr; Amp &rarr; Speaker &rarr; Air &rarr; String</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="step-nav" id="step-nav-bar" aria-label="Guitar Feedback Loop Stages">
+      <button class="overview-btn" id="btn-overview" title="Reset camera to full overview (Esc)">Overview</button>
+    </nav>
+  </header>
+
+  <div class="hud-bottom-left">
+    <div class="telemetry-card">
+      <div class="telemetry-top">
+        <div class="note-readout">
+          <span class="note-badge" id="hud-note">A₂</span>
+          <span id="hud-freq">110 Hz · loop live</span>
+        </div>
+        <span class="regime-pill decay" id="hud-regime">DECAY</span>
+      </div>
+      <div class="telemetry-sub" id="hud-gain">G = 0.72 · amp 4.0 · gap 1.10 m</div>
+      <div class="loop-sliders">
+        <span>Gain</span>
+        <input id="slider-gain" type="range" min="0.5" max="10" step="0.1" value="8.2" aria-label="Amplifier gain">
+        <span id="lbl-gain">8.2</span>
+        <span>Gap</span>
+        <input id="slider-gap" type="range" min="0.45" max="2.2" step="0.05" value="1.10" aria-label="Guitar to speaker distance">
+        <span id="lbl-gap">1.10 m</span>
+      </div>
+    </div>
+    <div class="hint-pill">
+      <span><span class="kbd">Drag</span> Orbit</span>
+      <span><span class="kbd">Scroll</span> Zoom</span>
+      <span><span class="kbd">1–8</span> Stage</span>
+      <span><span class="kbd">P</span> Pluck</span>
+      <span><span class="kbd">F</span> Face</span>
+      <span><span class="kbd">M</span> Audio</span>
+      <span><span class="kbd">Esc</span> Reset</span>
+    </div>
+  </div>
+
+  <div class="controls-dock" role="toolbar" aria-label="Simulation Controls">
+    <div class="dock-group">
+      <button class="dock-btn active" id="btn-play" title="Pause or resume simulation (Space)">Pause</button>
+      <button class="dock-btn" id="btn-tour" title="Auto-step through all 8 stages">Guided Tour</button>
+      <button class="dock-btn" id="btn-pluck" title="Pluck the string (P)">Pluck</button>
+      <button class="dock-btn" id="btn-audio" title="Toggle synthesized feedback tone (M)">Audio: Off</button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <button class="dock-btn active" id="btn-face" title="Turn the guitar toward or away from the speaker (F)">Facing Cab</button>
+      <button class="dock-btn" id="btn-xray" title="Make body and cabinet translucent (X)">Cutaway X-Ray</button>
+      <button class="dock-btn active" id="btn-waves" title="Show/hide acoustic wavefronts (W)">Sound Waves</button>
+      <button class="dock-btn active" id="btn-pathways" title="Show/hide glowing causal feedback pathways">Pathways</button>
+      <button class="dock-btn active" id="btn-labels" title="Show/hide floating stage badges">Labels</button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <span class="dock-label" style="min-width:auto;">Speed</span>
+      <input class="dock-slider" id="slider-speed" type="range" min="0.25" max="2.0" step="0.05" value="1.0" aria-label="Simulation speed">
+      <span class="dock-label" id="lbl-speed">1.0&times;</span>
+    </div>
+  </div>
+
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <div>
+        <div class="step-kicker" id="sb-kicker">
+          <span id="sb-kicker-text">STAGE 01 / 08</span>
+          <span class="scope-pill" id="sb-scope">Mechanical Oscillator</span>
+        </div>
+        <h2 class="sidebar-title" id="sb-title">Pluck &amp; Standing-Wave String Vibration</h2>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-copy-link" title="Copy direct URL to this stage">Share</button>
+        <button class="icon-btn" id="btn-close-sidebar" title="Close panel &amp; zoom out (Esc)">&times;</button>
+      </div>
+    </div>
+    <div class="sidebar-body">
+      <div class="diagram-card">
+        <div class="diagram-caption">
+          <span id="sb-diag-title">BASE-REALITY MICRO-SIMULATION</span>
+          <span id="sb-diag-scale">SCALE: 0.65 m</span>
+        </div>
+        <canvas id="micro-canvas" width="384" height="158"></canvas>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Base Reality Layer</div>
+          <div class="metric-val" id="sb-layer">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Physical Scale</div>
+          <div class="metric-val" id="sb-scale">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Rate / Driving Force</div>
+          <div class="metric-val" id="sb-rate">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Loop Quantity</div>
+          <div class="metric-val" id="sb-flux">—</div>
+        </div>
+      </div>
+      <div class="section-heading">What Is Happening</div>
+      <p class="prose" id="sb-summary"></p>
+      <div class="instrument-callout">
+        <div class="callout-kicker">LIVE LOOP STATE</div>
+        <p class="callout-text" id="sb-callout-text">Pluck the string, then raise gain or close the gap until the note sustains or howls.</p>
+      </div>
+      <div class="section-heading">At Base Reality (Field &rarr; Circuit &rarr; Air &rarr; String)</div>
+      <ul class="mechanisms-list" id="sb-details"></ul>
+      <div class="section-heading">Next in the Feedback Loop</div>
+      <div class="branch-pills" id="sb-branches"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="nav-step-btn" id="btn-prev-step">&larr; Previous</button>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);" id="sb-footer-idx">1 of 8</span>
+      <button class="nav-step-btn" id="btn-next-step">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast">Deep link copied to clipboard</div>
+  <div id="webgl-error">
+    <div class="error-box">
+      <h3 style="margin-bottom: 8px; color: #fb7185;">WebGL Initialization Notice</h3>
+      <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5;" id="webgl-error-msg">
+        Your browser could not initialize a 3D WebGL context. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <script src="shared-viewport-guard.js"></script>
+  <script src="guitar-feedback/guitar-feedback-data.js"></script>
+  <script src="guitar-feedback/micro-diagrams.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const DATA = window.GUITAR_FEEDBACK_DATA;
+    const DIAGRAMS = window.GUITAR_FEEDBACK_DIAGRAMS;
+    const { STEPS, PATHWAYS, OVERVIEW_CAM, LAYOUT, loopGain, couplingFromDistance, regimeFromGain, clamp } = DATA;
+
+    const container = document.getElementById('canvas-container');
+    const markersLayer = document.getElementById('markers-layer');
+
+    let renderer, scene, camera, controls;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(
+        Math.max(1, container.clientWidth || window.innerWidth),
+        Math.max(1, container.clientHeight || window.innerHeight)
+      );
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.16;
+      container.appendChild(renderer.domElement);
+    } catch (err) {
+      document.getElementById('webgl-error-msg').textContent = err.message || String(err);
+      document.getElementById('webgl-error').style.display = 'flex';
+      throw err;
+    }
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070b14, 0.12);
+
+    camera = new THREE.PerspectiveCamera(
+      42,
+      Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
+      0.03,
+      40
+    );
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 0.18;
+    controls.maxDistance = 6.2;
+    controls.maxPolarAngle = Math.PI * 0.88;
+
+    if (window.REALITY_VIEWPORT) {
+      window.REALITY_VIEWPORT.attach(camera, controls, renderer.domElement);
+    }
+
+    scene.add(new THREE.HemisphereLight(0x93c5fd, 0x1a120c, 1.28));
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.5);
+    keyLight.position.set(2.2, 3.1, 1.8);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x60a5fa, 1.35);
+    fillLight.position.set(-2.4, 1.8, -1.4);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0xfb923c, 1.15);
+    rimLight.position.set(0.4, 1.6, -2.4);
+    scene.add(rimLight);
+
+    const gridHelper = new THREE.GridHelper(4.2, 42, 0x1e3a5f, 0x0b1629);
+    gridHelper.position.y = -0.002;
+    scene.add(gridHelper);
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, metalness: 0.22, roughness: 0.38 });
+    const neckMat = new THREE.MeshStandardMaterial({ color: 0xe7cba3, metalness: 0.05, roughness: 0.48 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.35, roughness: 0.4 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.82, roughness: 0.22 });
+    const pickupMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.45, roughness: 0.32 });
+    const ampMat = new THREE.MeshStandardMaterial({ color: 0x6b3a22, metalness: 0.18, roughness: 0.55 });
+    const grillMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, metalness: 0.25, roughness: 0.62 });
+    const coneMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, metalness: 0.08, roughness: 0.48, side: THREE.DoubleSide });
+
+    const guitar = new THREE.Group();
+    guitar.position.set(LAYOUT.guitarX, LAYOUT.guitarY, LAYOUT.guitarZ);
+    scene.add(guitar);
+
+    const bodyShape = new THREE.Shape();
+    bodyShape.moveTo(0, 0.16);
+    bodyShape.bezierCurveTo(0.17, 0.17, 0.19, 0.30, 0.15, 0.40);
+    bodyShape.bezierCurveTo(0.12, 0.48, 0.05, 0.50, 0, 0.54);
+    bodyShape.bezierCurveTo(-0.05, 0.50, -0.12, 0.48, -0.15, 0.40);
+    bodyShape.bezierCurveTo(-0.19, 0.30, -0.17, 0.17, 0, 0.16);
+    const body = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(bodyShape, { depth: 0.042, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }),
+      bodyMat
+    );
+    body.position.z = -0.021;
+    guitar.add(body);
+    const pickguard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.18, 0.006),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.05, roughness: 0.4 })
+    );
+    pickguard.position.set(0.02, 0.36, 0.028);
+    guitar.add(pickguard);
+
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.48, 0.022), neckMat);
+    neck.position.set(0, 0.82, 0.012);
+    guitar.add(neck);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.02), neckMat);
+    head.position.set(0.01, 1.12, 0.012);
+    guitar.add(head);
+
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), metalMat);
+    bridge.position.set(0, 0.22, 0.028);
+    guitar.add(bridge);
+
+    const pickup = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.028, 0.016), pickupMat);
+    pickup.position.set(0, 0.40, 0.03);
+    guitar.add(pickup);
+    for (let i = 0; i < 6; i++) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.012, 8), metalMat);
+      pole.rotation.x = Math.PI / 2;
+      pole.position.set(-0.03 + i * 0.012, 0.40, 0.04);
+      guitar.add(pole);
+    }
+
+    const STRING_SEGS = 28;
+    const stringLines = [];
+    for (let s = 0; s < 6; s++) {
+      const positions = new Float32Array((STRING_SEGS + 1) * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const line = new THREE.Line(
+        geo,
+        new THREE.LineBasicMaterial({ color: s === 2 ? 0x7dd3fc : 0xe2e8f0, linewidth: 1 })
+      );
+      guitar.add(line);
+      stringLines.push({ line, positions, x: -0.03 + s * 0.012, hero: s === 2 });
+    }
+
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.22, 10), darkMat);
+    stand.position.set(0, 0.11, -0.04);
+    guitar.add(stand);
+
+    const amp = new THREE.Group();
+    amp.position.set(LAYOUT.ampX, LAYOUT.ampY, LAYOUT.ampZ);
+    scene.add(amp);
+
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.28), ampMat);
+    cab.position.set(0, 0.28, 0);
+    amp.add(cab);
+    const grill = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.40, 0.012), grillMat);
+    grill.position.set(0, 0.26, 0.142);
+    amp.add(grill);
+    const speakerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.145, 0.168, 40),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
+    );
+    speakerRing.position.set(0, 0.26, 0.152);
+    amp.add(speakerRing);
+    const speakerCone = new THREE.Mesh(new THREE.CircleGeometry(0.145, 32), coneMat);
+    speakerCone.position.set(0, 0.26, 0.15);
+    amp.add(speakerCone);
+    const dustCap = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 12), darkMat);
+    dustCap.position.set(0, 0.26, 0.162);
+    dustCap.scale.z = 0.45;
+    amp.add(dustCap);
+    const cabLight = new THREE.PointLight(0xfbbf24, 1.4, 2.2);
+    cabLight.position.set(0, 0.32, 0.55);
+    amp.add(cabLight);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.07, 0.02), darkMat);
+    panel.position.set(0, 0.50, 0.14);
+    amp.add(panel);
+    for (let i = 0; i < 4; i++) {
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.018, 12), metalMat);
+      knob.rotation.x = Math.PI / 2;
+      knob.position.set(-0.12 + i * 0.08, 0.50, 0.155);
+      amp.add(knob);
+    }
+
+    const cableCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(LAYOUT.guitarX + 0.14, 0.28, 0.04),
+      new THREE.Vector3(-0.18, 0.03, 0.18),
+      new THREE.Vector3(0.22, 0.03, 0.18),
+      new THREE.Vector3(LAYOUT.ampX - 0.18, 0.18, 0.12)
+    ]);
+    const cable = new THREE.Mesh(
+      new THREE.TubeGeometry(cableCurve, 48, 0.008, 8, false),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.2, roughness: 0.5 })
+    );
+    scene.add(cable);
+
+    const soundWavesGroup = new THREE.Group();
+    scene.add(soundWavesGroup);
+    const pathwaysGroup = new THREE.Group();
+    scene.add(pathwaysGroup);
+    const orbsGroup = new THREE.Group();
+    scene.add(orbsGroup);
+
+    const waveRings = [];
+    for (let i = 0; i < 7; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xc084fc,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.095, 40), mat);
+      mesh.rotation.y = Math.PI / 2;
+      soundWavesGroup.add(mesh);
+      waveRings.push({ mesh, mat, offset: i / 7 });
+    }
+
+    const pathwayVisuals = [];
+    function stageAnchor(id) {
+      const st = STEPS.find((s) => s.id === id);
+      return new THREE.Vector3(...st.anchor);
+    }
+
+    PATHWAYS.forEach((pw) => {
+      const a = stageAnchor(pw.from);
+      const b = stageAnchor(pw.to);
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      mid.y += 0.16;
+      if (pw.from === 8) mid.set(0.08, 1.05, 0.22);
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 32, 0.006, 6, false),
+        new THREE.MeshBasicMaterial({ color: pw.color, transparent: true, opacity: 0.42, depthWrite: false })
+      );
+      pathwaysGroup.add(tube);
+      const pulses = [];
+      for (let i = 0; i < 2; i++) {
+        const pMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.012, 10, 8),
+          new THREE.MeshBasicMaterial({ color: pw.color, transparent: true, opacity: 0.95 })
+        );
+        pathwaysGroup.add(pMesh);
+        pulses.push({ mesh: pMesh, mat: pMesh.material, curve, offset: i * 0.5, speed: 0.28 });
+      }
+      pathwayVisuals.push({ from: pw.from, to: pw.to, tubeMat: tube.material, baseOpacity: 0.42, pulses });
+    });
+
+    const indicatorObjects = [];
+    const clickableOrbs = [];
+    const stepNav = document.getElementById('step-nav-bar');
+
+    STEPS.forEach((step) => {
+      const pill = document.createElement('button');
+      pill.className = 'step-pill';
+      pill.innerHTML = `<span class="dot" style="background:${step.color}"></span>${step.id}`;
+      pill.title = step.shortLabel;
+      pill.addEventListener('click', () => {
+        stopGuidedTour();
+        selectStep(step.id, true);
+      });
+      stepNav.appendChild(pill);
+
+      const orbGroup = new THREE.Group();
+      orbGroup.position.set(...step.anchor);
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.018, 16, 12),
+        new THREE.MeshBasicMaterial({ color: step.hex })
+      );
+      orb.userData.stepId = step.id;
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.026, 0.032, 24),
+        new THREE.MeshBasicMaterial({ color: step.hex, transparent: true, opacity: 0.7, side: THREE.DoubleSide })
+      );
+      orbGroup.add(orb);
+      orbGroup.add(ring);
+      orbsGroup.add(orbGroup);
+      clickableOrbs.push(orb);
+
+      const badge = document.createElement('button');
+      badge.className = 'node-badge';
+      badge.innerHTML = `<span class="node-num" style="background:${step.color}">${step.id}</span>${step.shortLabel}`;
+      badge.addEventListener('click', () => {
+        stopGuidedTour();
+        selectStep(step.id, true);
+      });
+      markersLayer.appendChild(badge);
+
+      indicatorObjects.push({
+        step,
+        pill,
+        badge,
+        orbGroup,
+        ringMesh: ring,
+        anchorVec: new THREE.Vector3(...step.anchor)
+      });
+    });
+
+    let ampGain = 8.2;
+    let distanceM = 1.10;
+    let facing = true;
+    let amplitude = 0.55;
+    let activeStepId = null;
+    let isPlaying = true;
+    let simSpeed = 1.0;
+    let isXRay = false;
+    let showWaves = true;
+    let showPathways = true;
+    let showLabels = true;
+    let camTransition = null;
+    let tourTimer = null;
+    let simTime = 0;
+
+    function currentLoopGain() {
+      return loopGain(ampGain, distanceM, facing);
+    }
+
+    function liveState() {
+      const G = currentLoopGain();
+      return {
+        amplitude,
+        freqHz: LAYOUT.stringFreqHz,
+        note: LAYOUT.stringNote,
+        pickupMv: 18 + amplitude * 140 * (0.6 + ampGain * 0.04),
+        ampGain,
+        loopGain: G,
+        regime: regimeFromGain(G),
+        distanceM,
+        coupling: couplingFromDistance(distanceM, facing),
+        facing
+      };
+    }
+
+    function updateTelemetry() {
+      const s = liveState();
+      document.getElementById('hud-freq').textContent = `${s.freqHz.toFixed(0)} Hz · amp ${amplitude.toFixed(2)}`;
+      document.getElementById('hud-gain').textContent =
+        `G = ${s.loopGain.toFixed(2)} · amp ${ampGain.toFixed(1)} · gap ${distanceM.toFixed(2)} m`;
+      const pill = document.getElementById('hud-regime');
+      pill.textContent = s.regime.toUpperCase();
+      pill.className = `regime-pill ${s.regime}`;
+      document.getElementById('sb-callout-text').textContent =
+        `Loop gain G = ${s.loopGain.toFixed(2)} (${s.regime}). String amplitude ${(amplitude * 100).toFixed(0)}%. ` +
+        (s.regime === 'decay'
+          ? 'Each round trip loses energy, so the pluck dies.'
+          : s.regime === 'sustain'
+            ? 'Returned energy matches losses — the note plays itself.'
+            : 'Returned energy exceeds losses — amplitude climbs until the amp saturates.');
+    }
+
+    function applyAmpDistance() {
+      // Gap is a physics control: coupling falls with distance. The diorama
+      // keeps a readable guitar–amp spacing so labels and pathways stay stable.
+      updateTelemetry();
+    }
+
+    function pluck() {
+      amplitude = Math.max(amplitude, 0.72);
+      showToast('String plucked — watch the loop take over');
+    }
+
+    function setFacing(on) {
+      facing = on;
+      guitar.rotation.y = facing ? 0 : 1.15;
+      const btn = document.getElementById('btn-face');
+      btn.textContent = facing ? 'Facing Cab' : 'Turned Away';
+      btn.classList.toggle('active', facing);
+      updateTelemetry();
+    }
+
+    function setXRay(on) {
+      isXRay = on;
+      document.getElementById('btn-xray').classList.toggle('active', isXRay);
+      [bodyMat, ampMat, grillMat, neckMat].forEach((m) => {
+        m.transparent = isXRay;
+        m.opacity = isXRay ? 0.28 : 1;
+        m.depthWrite = !isXRay;
+      });
+    }
+
+    let audioCtx = null;
+    let audioMaster = null;
+    let audioOsc = null;
+    let audioOsc2 = null;
+    let isAudioOn = false;
+
+    function ensureAudio() {
+      if (audioCtx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+      audioMaster = audioCtx.createGain();
+      audioMaster.gain.value = 0;
+      audioOsc = audioCtx.createOscillator();
+      audioOsc.type = 'sawtooth';
+      audioOsc.frequency.value = LAYOUT.stringFreqHz;
+      audioOsc2 = audioCtx.createOscillator();
+      audioOsc2.type = 'triangle';
+      audioOsc2.frequency.value = LAYOUT.stringFreqHz * 2;
+      const g1 = audioCtx.createGain();
+      g1.gain.value = 0.18;
+      const g2 = audioCtx.createGain();
+      g2.gain.value = 0.08;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1400;
+      audioOsc.connect(g1);
+      audioOsc2.connect(g2);
+      g1.connect(filter);
+      g2.connect(filter);
+      filter.connect(audioMaster);
+      audioMaster.connect(audioCtx.destination);
+      audioOsc.start();
+      audioOsc2.start();
+      return true;
+    }
+
+    function setAudioState(on) {
+      if (on) {
+        if (!ensureAudio()) {
+          showToast('Web Audio API is unavailable in this browser');
+          return;
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isAudioOn = true;
+      } else {
+        isAudioOn = false;
+        if (audioMaster && audioCtx) audioMaster.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+      }
+      const btn = document.getElementById('btn-audio');
+      btn.textContent = isAudioOn ? 'Audio: On' : 'Audio: Off';
+      btn.classList.toggle('audio-on', isAudioOn);
+    }
+
+    function updateAudio() {
+      if (!isAudioOn || !audioMaster || !audioCtx) return;
+      const howlBoost = liveState().regime === 'howl' ? 1.25 : 1;
+      audioMaster.gain.setTargetAtTime(Math.min(0.12, amplitude * 0.11 * howlBoost), audioCtx.currentTime, 0.05);
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const microCanvas = document.getElementById('micro-canvas');
+    const mCtx = microCanvas.getContext('2d');
+    let MICRO_W = 384;
+    let MICRO_H = 158;
+
+    function configureMicroCanvas() {
+      const rect = microCanvas.getBoundingClientRect();
+      const cssW = Math.max(240, Math.round(rect.width || 384));
+      const cssH = Math.max(130, Math.round(rect.height || 158));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      MICRO_W = cssW;
+      MICRO_H = cssH;
+      microCanvas.width = Math.round(cssW * dpr);
+      microCanvas.height = Math.round(cssH * dpr);
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    configureMicroCanvas();
+
+    function syncUrlState(stepId) {
+      try {
+        const url = new URL(window.location.href);
+        if (stepId) {
+          url.searchParams.set('step', String(stepId));
+          url.hash = `step-${stepId}`;
+        } else {
+          url.searchParams.delete('step');
+          url.hash = '';
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {
+        if (stepId) window.location.hash = `step-${stepId}`;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function selectStep(stepId, updateHistory = true) {
+      const step = STEPS.find((s) => s.id === stepId);
+      if (!step) return;
+      activeStepId = step.id;
+      document.body.classList.add('sidebar-open');
+      const kickerText = document.getElementById('sb-kicker-text');
+      kickerText.textContent = `STAGE ${String(step.id).padStart(2, '0')} / 0${STEPS.length} · ${step.phaseGroup}`;
+      kickerText.style.color = step.color;
+      document.getElementById('sb-scope').textContent = step.phaseGroup;
+      document.getElementById('sb-title').textContent = step.title;
+      document.getElementById('sb-diag-title').textContent = step.diagTitle;
+      document.getElementById('sb-diag-scale').textContent = step.diagScale;
+      document.getElementById('sb-layer').textContent = step.layer;
+      document.getElementById('sb-scale').textContent = step.scale;
+      document.getElementById('sb-rate').textContent = step.rate;
+      document.getElementById('sb-flux').textContent = step.flux;
+      document.getElementById('sb-summary').textContent = step.summary;
+      document.getElementById('sb-footer-idx').textContent = `${step.id} of ${STEPS.length}`;
+
+      const sbDetails = document.getElementById('sb-details');
+      sbDetails.innerHTML = '';
+      step.details.forEach((html) => {
+        const li = document.createElement('li');
+        li.style.borderLeftColor = step.color;
+        li.innerHTML = html;
+        sbDetails.appendChild(li);
+      });
+
+      const sbBranches = document.getElementById('sb-branches');
+      sbBranches.innerHTML = '';
+      (step.nextIds || []).forEach((nid) => {
+        const target = STEPS.find((s) => s.id === nid);
+        if (!target) return;
+        const btn = document.createElement('button');
+        btn.className = 'branch-pill';
+        btn.innerHTML = `<span class="branch-dot" style="background:${target.color}"></span>${target.id}. ${target.shortLabel} &rarr;`;
+        btn.addEventListener('click', () => {
+          stopGuidedTour();
+          selectStep(target.id, true);
+        });
+        sbBranches.appendChild(btn);
+      });
+
+      sidebar.classList.add('open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      setTimeout(configureMicroCanvas, 40);
+
+      indicatorObjects.forEach((obj) => {
+        const isAct = obj.step.id === step.id;
+        obj.badge.classList.toggle('active', isAct);
+        obj.badge.classList.toggle('dimmed', !isAct);
+        obj.pill.classList.toggle('active', isAct);
+      });
+
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...step.camPos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...step.camTarget),
+        progress: 0
+      };
+      if (updateHistory) syncUrlState(step.id);
+      updateTelemetry();
+    }
+
+    function clearSelection(updateHistory = true) {
+      activeStepId = null;
+      document.body.classList.remove('sidebar-open');
+      sidebar.classList.remove('open');
+      sidebar.setAttribute('aria-hidden', 'true');
+      indicatorObjects.forEach((obj) => {
+        obj.badge.classList.remove('active', 'dimmed');
+        obj.pill.classList.remove('active');
+      });
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...OVERVIEW_CAM.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...OVERVIEW_CAM.target),
+        progress: 0
+      };
+      if (updateHistory) syncUrlState(null);
+    }
+
+    const btnTour = document.getElementById('btn-tour');
+    function stopGuidedTour() {
+      if (tourTimer) {
+        clearInterval(tourTimer);
+        tourTimer = null;
+      }
+      btnTour.classList.remove('tour-on');
+      btnTour.textContent = 'Guided Tour';
+    }
+    function startGuidedTour() {
+      stopGuidedTour();
+      btnTour.classList.add('tour-on');
+      btnTour.textContent = 'Stop Tour';
+      if (!activeStepId) selectStep(1, true);
+      tourTimer = setInterval(() => {
+        const next = !activeStepId || activeStepId >= STEPS.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      }, 6800);
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      camTransition = null;
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableOrbs, false);
+      if (hits.length > 0 && hits[0].object.userData.stepId) {
+        stopGuidedTour();
+        selectStep(hits[0].object.userData.stepId, true);
+      }
+    });
+
+    const btnPlay = document.getElementById('btn-play');
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      btnPlay.classList.toggle('active', isPlaying);
+      if (!isPlaying && isAudioOn) setAudioState(false);
+    });
+    btnTour.addEventListener('click', () => {
+      if (tourTimer) stopGuidedTour();
+      else startGuidedTour();
+    });
+    document.getElementById('btn-pluck').addEventListener('click', pluck);
+    document.getElementById('btn-audio').addEventListener('click', () => setAudioState(!isAudioOn));
+    document.getElementById('btn-face').addEventListener('click', () => setFacing(!facing));
+    document.getElementById('btn-xray').addEventListener('click', () => setXRay(!isXRay));
+    document.getElementById('btn-waves').addEventListener('click', () => {
+      showWaves = !showWaves;
+      document.getElementById('btn-waves').classList.toggle('active', showWaves);
+      soundWavesGroup.visible = showWaves;
+    });
+    document.getElementById('btn-pathways').addEventListener('click', () => {
+      showPathways = !showPathways;
+      document.getElementById('btn-pathways').classList.toggle('active', showPathways);
+      pathwaysGroup.visible = showPathways;
+    });
+    document.getElementById('btn-labels').addEventListener('click', () => {
+      showLabels = !showLabels;
+      document.getElementById('btn-labels').classList.toggle('active', showLabels);
+      markersLayer.style.display = showLabels ? 'block' : 'none';
+    });
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      simSpeed = parseFloat(e.target.value);
+      document.getElementById('lbl-speed').textContent = `${simSpeed.toFixed(1)}×`;
+    });
+    document.getElementById('slider-gain').addEventListener('input', (e) => {
+      ampGain = parseFloat(e.target.value);
+      document.getElementById('lbl-gain').textContent = ampGain.toFixed(1);
+      updateTelemetry();
+    });
+    document.getElementById('slider-gap').addEventListener('input', (e) => {
+      distanceM = parseFloat(e.target.value);
+      document.getElementById('lbl-gap').textContent = `${distanceM.toFixed(2)} m`;
+      applyAmpDistance();
+      updateTelemetry();
+    });
+    document.getElementById('btn-overview').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-close-sidebar').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-prev-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const prev = !activeStepId || activeStepId === 1 ? STEPS.length : activeStepId - 1;
+      selectStep(prev, true);
+    });
+    document.getElementById('btn-next-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const next = !activeStepId || activeStepId === STEPS.length ? 1 : activeStepId + 1;
+      selectStep(next, true);
+    });
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast(`Copied link for Stage ${activeStepId}`);
+      } catch (_) {
+        showToast(`Share URL: ?step=${activeStepId}`);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        stopGuidedTour();
+        clearSelection(true);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        btnPlay.click();
+      } else if (e.key === 'x' || e.key === 'X') {
+        setXRay(!isXRay);
+      } else if (e.key === 'w' || e.key === 'W') {
+        document.getElementById('btn-waves').click();
+      } else if (e.key === 'm' || e.key === 'M') {
+        setAudioState(!isAudioOn);
+      } else if (e.key === 'p' || e.key === 'P') {
+        pluck();
+      } else if (e.key === 'f' || e.key === 'F') {
+        setFacing(!facing);
+      } else if (e.key >= '1' && e.key <= '8') {
+        stopGuidedTour();
+        selectStep(Number(e.key), true);
+      } else if (e.key === 'ArrowRight') {
+        stopGuidedTour();
+        const next = !activeStepId || activeStepId === STEPS.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      } else if (e.key === 'ArrowLeft') {
+        stopGuidedTour();
+        const prev = !activeStepId || activeStepId === 1 ? STEPS.length : activeStepId - 1;
+        selectStep(prev, true);
+      }
+    });
+
+    function initFromUrl() {
+      let initStep = null;
+      try {
+        const qStep = Number(new URLSearchParams(window.location.search).get('step'));
+        if (qStep >= 1 && qStep <= STEPS.length) initStep = qStep;
+      } catch (_) {}
+      if (!initStep) {
+        const m = window.location.hash.match(/step-(\d+)/);
+        if (m) {
+          const n = Number(m[1]);
+          if (n >= 1 && n <= STEPS.length) initStep = n;
+        }
+      }
+      camera.position.set(...OVERVIEW_CAM.pos);
+      controls.target.set(...OVERVIEW_CAM.target);
+      controls.update();
+      applyAmpDistance();
+      updateTelemetry();
+      if (initStep) {
+        const st = STEPS.find((s) => s.id === initStep);
+        if (st) {
+          camera.position.set(...st.camPos);
+          controls.target.set(...st.camTarget);
+          controls.update();
+          selectStep(initStep, false);
+        }
+      }
+    }
+    initFromUrl();
+
+    function handleResize() {
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      configureMicroCanvas();
+    }
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(container);
+    }
+
+    const clock = new THREE.Clock();
+    const tempVec = new THREE.Vector3();
+
+    function updateStrings(t) {
+      const visAmp = 0.008 + amplitude * 0.034;
+      stringLines.forEach((s) => {
+        for (let i = 0; i <= STRING_SEGS; i++) {
+          const u = i / STRING_SEGS;
+          const y = 0.22 + u * 0.86;
+          const envelope = Math.sin(u * Math.PI);
+          const z = 0.038 + envelope * Math.sin(t * 11.2 + (s.hero ? 0 : 0.4)) * visAmp * (s.hero ? 1 : 0.35);
+          s.positions[i * 3] = s.x;
+          s.positions[i * 3 + 1] = y;
+          s.positions[i * 3 + 2] = z;
+        }
+        s.line.geometry.attributes.position.needsUpdate = true;
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = isPlaying ? rawDt * simSpeed : 0;
+      simTime += dt;
+
+      if (isPlaying) {
+        const G = currentLoopGain();
+        const regime = regimeFromGain(G);
+        const target = regime === 'howl' ? 1 : regime === 'sustain' ? 0.62 : 0.06;
+        const rate = regime === 'howl' ? 0.85 : regime === 'sustain' ? 0.55 : 1.35;
+        amplitude += (target - amplitude) * Math.min(1, rate * dt);
+        amplitude = clamp(amplitude, 0.04, 1);
+        updateTelemetry();
+        updateAudio();
+      }
+
+      updateStrings(simTime);
+      const conePush = Math.sin(simTime * 11.2) * (0.004 + amplitude * 0.012);
+      speakerCone.position.z = 0.15 + conePush;
+      dustCap.position.z = 0.158 + conePush;
+
+      if (showWaves) {
+        waveRings.forEach((rw) => {
+          rw.offset = (rw.offset + dt * (0.35 + amplitude * 0.4)) % 1;
+          const p = rw.offset;
+          const speakerX = amp.position.x - 0.16;
+          const x = speakerX - p * (speakerX - LAYOUT.guitarX - 0.04);
+          rw.mesh.position.set(x, 0.32, 0.02);
+          const sc = 0.7 + p * 2.4;
+          rw.mesh.scale.set(sc, sc, sc);
+          rw.mat.opacity = Math.sin(p * Math.PI) * (0.18 + amplitude * 0.5);
+        });
+      }
+
+      if (showPathways) {
+        pathwayVisuals.forEach(({ from, to, tubeMat, baseOpacity, pulses }) => {
+          const isConn = activeStepId && (from === activeStepId || to === activeStepId);
+          tubeMat.opacity = activeStepId ? (isConn ? 0.85 : 0.09) : baseOpacity;
+          pulses.forEach((p) => {
+            p.offset = (p.offset + dt * p.speed * (isConn ? 1.55 : 1) * (0.6 + amplitude)) % 1;
+            p.mesh.position.copy(p.curve.getPointAt(p.offset));
+            p.mat.opacity = activeStepId ? (isConn ? 1 : 0.18) : 0.92;
+          });
+        });
+      }
+
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + rawDt * 1.6);
+        const t = camTransition.progress;
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (t >= 1) camTransition = null;
+      }
+
+      controls.update();
+
+      const widthHalf = Math.max(1, container.clientWidth) * 0.5;
+      const heightHalf = Math.max(1, container.clientHeight) * 0.5;
+      const VP = window.REALITY_VIEWPORT;
+      indicatorObjects.forEach((obj, idx) => {
+        obj.ringMesh.lookAt(camera.position);
+        const isAct = activeStepId === obj.step.id;
+        const camDist = camera.position.distanceTo(obj.anchorVec);
+        const orbWorldScale = VP ? VP.getOrbWorldScale(camDist, 1.55, 0.18, 1.05) : 1.0;
+        obj.orbGroup.scale.setScalar(orbWorldScale);
+        obj.ringMesh.scale.setScalar((isAct ? 1.32 : 1.0) + Math.sin(simTime * 3.4 + idx) * 0.12);
+
+        if (showLabels) {
+          tempVec.copy(obj.anchorVec).project(camera);
+          if (tempVec.z > 1) {
+            obj.badge.style.visibility = 'hidden';
+            obj.badge.style.pointerEvents = 'none';
+          } else {
+            const sx = tempVec.x * widthHalf + widthHalf;
+            const sy = -(tempVec.y * heightHalf) + heightHalf - 18;
+            const bm = VP ? VP.getBadgeMetrics(camDist, 1.55, isAct) : { scale: 1, opacity: 1 };
+            obj.badge.style.left = `${sx}px`;
+            obj.badge.style.top = `${sy}px`;
+            obj.badge.style.transform = `translate(-50%, -50%) scale(${bm.scale.toFixed(3)})`;
+            obj.badge.style.opacity = activeStepId && !isAct ? String(Math.min(0.42, bm.opacity)) : String(bm.opacity);
+            obj.badge.style.visibility = 'visible';
+            obj.badge.style.pointerEvents = 'auto';
+          }
+        }
+      });
+
+      if (activeStepId) {
+        DIAGRAMS.draw(mCtx, activeStepId, simTime, MICRO_W, MICRO_H, liveState());
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

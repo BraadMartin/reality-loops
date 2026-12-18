@@ -10,6 +10,7 @@ Format: - YYYY-MM-DD | status (built / proposed / approved) | Title | one-line c
 - 2026-12-08 | built | Moons (loops/moons.html) | details and orbits of the solar system's moons
 - 2026-12-08 | built | Water Cycle (loops/water-cycle.html) | evaporation -> condensation -> precipitation -> collection
 - 2026-12-08 | built | Wind Instruments / Playing Brass (loops/wind-instruments.html) | brain -> breath and lips -> horn -> sound waves -> ears -> brain
+- 2026-12-11 | built | Guitar Feedback: The Note That Plays Itself (loops/guitar-feedback.html) | string vibrates -> pickup turns motion into current -> amp boosts it -> speaker pushes air -> sound waves shake the string harder -> string vibrates (endless sustain or howl; sound and electricity chasing each other)
 
 ## Proposed
 - 2026-12-09 | proposed | The Predictive Brain | brain's model -> prediction -> senses -> prediction error -> model update -> new prediction (perception as controlled hallucination)
@@ -18,7 +19,6 @@ Format: - YYYY-MM-DD | status (built / proposed / approved) | Title | one-line c
 - 2026-12-10 | proposed | The Molecular Clock Inside Every Cell | CLOCK/BMAL1 switch on Per/Cry genes -> PER/CRY proteins build up -> they shut off CLOCK/BMAL1 -> proteins decay -> genes switch back on (~24 h), reset each morning by light -> retina -> SCN (biological time from a gene feedback loop)
 - 2026-12-10 | proposed | Light Is a Loop | changing electric field -> creates changing magnetic field -> creates changing electric field -> ... moving at c with no medium (light as self-sustaining field loop; color is only frequency)
 - 2026-12-10 | proposed | The Hog Cycle (Boom and Bust) | high price -> farmers expand -> delayed glut of supply -> price crashes -> farmers cut back -> delayed shortage -> high price (economic cycles created by delay in a feedback loop)
-- 2026-12-11 | proposed | Guitar Feedback: The Note That Plays Itself | string vibrates -> pickup turns motion into current -> amp boosts it -> speaker pushes air -> sound waves shake the string harder -> string vibrates (endless sustain or howl; sound and electricity chasing each other)
 - 2026-12-11 | proposed | Earth's Carbon Thermostat | volcanoes release CO2 -> greenhouse warming -> more rain and faster rock weathering -> CO2 locked into seafloor carbonate -> plates subduct it -> volcanoes release CO2 (rock cycle keeps Earth habitable over millions of years)
 - 2026-12-11 | proposed | Your Eyes Never Hold Still | eye fixates -> retinal neurons adapt and the still image fades -> microsaccade jiggles the eye -> fresh signal -> brain erases the motion and stitches a stable scene -> eye fixates again (a still world built from an eye that never stops moving)
 - 2026-12-12 | proposed | Laser: Light That Copies Itself | pump energy excites atoms -> an excited atom drops and emits a photon -> that photon triggers a neighbor to emit an identical twin (stimulated emission) -> mirrors bounce the twins back through the atoms -> more cloning -> a sliver escapes as the beam (one photon becomes trillions of identical copies)
