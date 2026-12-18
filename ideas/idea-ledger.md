@@ -10,10 +10,10 @@ Format: - YYYY-MM-DD | status (built / proposed / approved) | Title | one-line c
 - 2026-12-08 | built | Moons (loops/moons.html) | details and orbits of the solar system's moons
 - 2026-12-08 | built | Water Cycle (loops/water-cycle.html) | evaporation -> condensation -> precipitation -> collection
 - 2026-12-08 | built | Wind Instruments / Playing Brass (loops/wind-instruments.html) | brain -> breath and lips -> horn -> sound waves -> ears -> brain
+- 2026-12-09 | built | Stardust Recycling (loops/stardust-recycling.html) | gas cloud -> collapse -> star -> fusion forges elements -> supernova/stellar winds -> enriched gas cloud -> next-generation stars, planets, and us
 
 ## Proposed
 - 2026-12-09 | proposed | The Predictive Brain | brain's model -> prediction -> senses -> prediction error -> model update -> new prediction (perception as controlled hallucination)
-- 2026-12-09 | proposed | Stardust Recycling | gas cloud -> collapse -> star -> fusion forges elements -> supernova/stellar winds -> enriched gas cloud -> next-generation stars, planets, and us
 - 2026-12-09 | proposed | The AI Data Loop | human writing -> training data -> AI model -> AI outputs -> published online -> scraped as new training data -> next model (model collapse vs. curation)
 - 2026-12-10 | proposed | The Molecular Clock Inside Every Cell | CLOCK/BMAL1 switch on Per/Cry genes -> PER/CRY proteins build up -> they shut off CLOCK/BMAL1 -> proteins decay -> genes switch back on (~24 h), reset each morning by light -> retina -> SCN (biological time from a gene feedback loop)
 - 2026-12-10 | proposed | Light Is a Loop | changing electric field -> creates changing magnetic field -> creates changing electric field -> ... moving at c with no medium (light as self-sustaining field loop; color is only frequency)
