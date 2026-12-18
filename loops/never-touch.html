@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You Never Actually Touch Anything — Reality Loops</title>
+  <meta name="description" content="Explore the 8-stage tactile loop: a hand reaches, electron clouds close, electromagnetic repulsion and Pauli exclusion push back, skin deforms, and the brain renders a feeling of solid contact.">
+  <meta property="og:title" content="You Never Actually Touch Anything — Interactive 3D Visualization">
+  <meta property="og:description" content="Atoms never meet. Touch is a force-field feeling the brain paints from electromagnetic repulsion, Pauli exclusion, and mechanoreceptor spikes.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg-deep: #04070f;
+      --bg-panel: rgba(8, 14, 28, 0.86);
+      --bg-panel-solid: rgba(7, 13, 26, 0.94);
+      --border-subtle: rgba(110, 195, 255, 0.22);
+      --border-bright: rgba(110, 225, 255, 0.56);
+      --text-main: #eaf4ff;
+      --text-muted: #93adc9;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-violet: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 38% 32%, #0d1b36 0%, #040812 68%, #02040a 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas { display: block; }
+
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-top-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .back-home-link {
+      pointer-events: auto;
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .back-home-link:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(18, 32, 60, 0.92);
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan), 0 0 22px var(--accent-cyan);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.78; }
+      50% { transform: scale(1.24); opacity: 1; }
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f4f9ff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .step-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 5px 7px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .step-pill {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-pill:hover {
+      border-color: var(--border-bright);
+      color: #ffffff;
+      background: rgba(30, 48, 82, 0.88);
+      transform: translateY(-1px);
+    }
+
+    .step-pill.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.36);
+    }
+
+    .step-pill .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .overview-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-right: 2px;
+    }
+
+    .overview-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--border-bright);
+    }
+
+    #markers-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .node-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 999px;
+      background: rgba(6, 12, 24, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      color: #f0f8ff;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.22s ease;
+    }
+
+    .node-badge:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #ffffff;
+      background: rgba(14, 28, 54, 0.96);
+      z-index: 16;
+    }
+
+    .node-badge.active {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: rgba(16, 38, 72, 0.97);
+      border-color: #ffffff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.68);
+      z-index: 18;
+    }
+
+    .node-badge.dimmed { opacity: 0.42 !important; }
+
+    .node-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #030712;
+      flex-shrink: 0;
+    }
+
+    .hud-bottom-left {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hint-pill {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .gap-readout {
+      position: fixed;
+      top: 78px;
+      left: 16px;
+      z-index: 21;
+      pointer-events: none;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-width: 188px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .gap-readout .k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .gap-readout .v {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+
+    .gap-readout .s {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 6px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+      transition: right 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.sidebar-open .controls-dock { right: 476px; }
+
+    .dock-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 3px;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-bright);
+      background: rgba(26, 44, 78, 0.85);
+    }
+
+    .dock-btn.active {
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
+    }
+
+    .dock-btn.tour-on {
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+    }
+
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      min-width: 34px;
+    }
+
+    .dock-slider {
+      width: 72px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 74px;
+      right: 16px;
+      bottom: 16px;
+      width: min(444px, calc(100vw - 32px));
+      z-index: 30;
+      background: var(--bg-panel-solid);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      box-shadow: -12px 16px 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 32px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-header {
+      padding: 15px 18px 13px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #f8fbff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .sidebar-body {
+      padding: 14px 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      user-select: text;
+    }
+
+    .sidebar-body::-webkit-scrollbar { width: 6px; }
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .diagram-card {
+      background: rgba(3, 8, 18, 0.9);
+      border: 1px solid rgba(110, 195, 255, 0.24);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 13px;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #micro-canvas {
+      width: 100%;
+      height: 158px;
+      border-radius: 8px;
+      background: #02060f;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f0f9ff;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .section-heading {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      margin: 13px 0 6px;
+    }
+
+    .prose {
+      font-size: 13.2px;
+      line-height: 1.6;
+      color: #d7e6f7;
+      margin-bottom: 10px;
+    }
+
+    .mechanisms-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mechanisms-list li {
+      font-size: 12.7px;
+      line-height: 1.54;
+      color: #cfe0f5;
+      padding: 9px 11px;
+      background: rgba(15, 25, 45, 0.58);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 9px 9px 0;
+    }
+
+    .mechanisms-list strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .branch-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .branch-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 28, 52, 0.8);
+      border: 1px solid rgba(110, 195, 255, 0.28);
+      color: #e2f1ff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .branch-pill:hover {
+      background: rgba(34, 64, 108, 0.92);
+      border-color: var(--border-bright);
+      transform: translateY(-1px);
+    }
+
+    .branch-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .sidebar-footer {
+      padding: 11px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(5, 10, 20, 0.78);
+    }
+
+    .nav-step-btn {
+      appearance: none;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: rgba(30, 58, 95, 0.45);
+      color: #f0f9ff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-step-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent-cyan);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-teal);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #webgl-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #04070f;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-box {
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    @media (max-width: 1480px) {
+      body.sidebar-open .hud-bottom-left,
+      body.sidebar-open .gap-readout {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .hud-bottom-left { display: none; }
+      body.sidebar-open .controls-dock {
+        right: 16px;
+        bottom: auto;
+        top: 74px;
+        left: 16px;
+        width: fit-content;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .controls-dock {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+        padding: 5px 8px;
+      }
+      body.sidebar-open .controls-dock { display: none; }
+      .sidebar {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 60vh;
+      }
+      .gap-readout { top: auto; bottom: 64px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="markers-layer"></div>
+
+  <header class="hud-top">
+    <div class="hud-top-left">
+      <a class="back-home-link" href="../index.html" title="Back to Reality Loops Catalog">&larr; Loops</a>
+      <div class="brand-card">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">You Never Actually Touch Anything</div>
+          <div class="brand-sub">Reach &rarr; Electron Clouds &rarr; Repulsion &amp; Pauli &rarr; Nerves &rarr; Brain Renders Touch</div>
+        </div>
+      </div>
+    </div>
+    <nav class="step-nav" aria-label="Touch Loop Stages" id="step-nav-bar">
+      <button class="overview-btn" id="btn-overview" title="Reset camera to full loop overview (Esc)">Overview</button>
+    </nav>
+  </header>
+
+  <div class="gap-readout" aria-live="polite">
+    <div class="k">Atomic gap (never zero)</div>
+    <div class="v" id="gap-nm">0.28 nm</div>
+    <div class="s" id="gap-note">Nuclei stay apart · force field only</div>
+  </div>
+
+  <div class="hud-bottom-left">
+    <div class="hint-pill">
+      <span><span class="kbd">Drag</span> Orbit</span>
+      <span><span class="kbd">Scroll</span> Zoom</span>
+      <span><span class="kbd">&larr;/&rarr;</span> Step</span>
+      <span><span class="kbd">X</span> Gap X-Ray</span>
+      <span><span class="kbd">Esc</span> Reset</span>
+    </div>
+  </div>
+
+  <div class="controls-dock" role="toolbar" aria-label="Simulation Controls">
+    <div class="dock-group">
+      <button class="dock-btn active" id="btn-play" title="Pause or resume simulation (Space)">Pause</button>
+      <button class="dock-btn" id="btn-tour" title="Auto-step through all 8 stages of the touch loop">Guided Tour</button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <button class="dock-btn" id="btn-xray" title="Make skin translucent and reveal the contact gap (X)">Gap X-Ray</button>
+      <button class="dock-btn active" id="btn-pathways" title="Show/hide glowing causal pathways">Pathways</button>
+      <button class="dock-btn active" id="btn-labels" title="Show/hide floating stage badges">Labels</button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <span class="dock-label" style="min-width:auto;">Press</span>
+      <input class="dock-slider" id="slider-press" type="range" min="0.35" max="2.2" step="0.05" value="1.0" aria-label="Press force">
+      <span class="dock-label" id="lbl-press">1.0&times;</span>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <span class="dock-label" style="min-width:auto;">Speed</span>
+      <input class="dock-slider" id="slider-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" aria-label="Simulation speed">
+      <span class="dock-label" id="lbl-speed">1.0&times;</span>
+    </div>
+  </div>
+
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <div>
+        <div class="step-kicker" id="sb-kicker">STAGE 01 / 08</div>
+        <h2 class="sidebar-title" id="sb-title">Motor Reach Toward the Object</h2>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-copy-link" title="Copy direct URL to this stage">Share</button>
+        <button class="icon-btn" id="btn-close-sidebar" title="Close panel &amp; return to overview (Esc)">&times;</button>
+      </div>
+    </div>
+    <div class="sidebar-body">
+      <div class="diagram-card">
+        <div class="diagram-caption">
+          <span id="sb-diag-title">CORTICOSPINAL REACH COMMAND</span>
+          <span id="sb-diag-scale">SCALE: 10⁻¹ m</span>
+        </div>
+        <canvas id="micro-canvas" width="384" height="158"></canvas>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Base Reality Layer</div>
+          <div class="metric-val" id="sb-layer">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Physical Scale</div>
+          <div class="metric-val" id="sb-scale">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Rate / Driving Force</div>
+          <div class="metric-val" id="sb-rate">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Loop Share / Flux</div>
+          <div class="metric-val" id="sb-flux">—</div>
+        </div>
+      </div>
+      <div class="section-heading">What Is Happening</div>
+      <p class="prose" id="sb-summary"></p>
+      <div class="section-heading">At Base Reality (Quantum &rarr; Cellular &rarr; Perception)</div>
+      <ul class="mechanisms-list" id="sb-details"></ul>
+      <div class="section-heading">Where the Loop Goes Next</div>
+      <div class="branch-pills" id="sb-branches"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="nav-step-btn" id="btn-prev-step">&larr; Previous</button>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);" id="sb-footer-idx">1 of 8</span>
+      <button class="nav-step-btn" id="btn-next-step">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast">Deep link copied to clipboard</div>
+  <div id="webgl-error">
+    <div class="error-box">
+      <h3 style="margin-bottom: 8px; color: #fb7185;">WebGL Initialization Notice</h3>
+      <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5;" id="webgl-error-msg">
+        Your browser could not initialize a 3D WebGL context. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <script src="shared-viewport-guard.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const STEPS = [
+      {
+        id: 1,
+        shortLabel: 'Reach',
+        phaseGroup: 'Motor Intent',
+        title: 'Motor Reach Toward the Object',
+        layer: 'Corticospinal Motor Control',
+        scale: '~0.3 m arm travel',
+        rate: '~300–500 ms reach',
+        flux: 'Loop start · grip plan',
+        diagTitle: 'CORTICOSPINAL REACH COMMAND',
+        diagScale: 'SCALE: 10⁻¹ m (ARM)',
+        color: '#38bdf8',
+        hex: 0x38bdf8,
+        anchor: [-1.42, 0.92, -0.18],
+        camPos: [-0.35, 1.55, 3.15],
+        camTarget: [-0.85, 0.55, 0.0],
+        nextIds: [2],
+        summary:
+          'Touch begins as a motor plan, not as contact. Motor cortex and premotor areas launch a reach: shoulder, elbow, and finger muscles carry the hand toward the object while vision and proprioception keep the trajectory on course. Nothing has been felt yet. The brain is only predicting that a force field is about to push back.',
+        details: [
+          '<strong>Corticospinal drive:</strong> Upper motor neurons in the precentral gyrus send axons down the spinal cord and synapse onto alpha motor neurons that fire the arm and hand.',
+          '<strong>Forward model:</strong> The cerebellum predicts where the fingertip will be in ~100 ms, so the reach can be corrected before any tactile signal arrives.',
+          '<strong>Grip preview:</strong> Even before contact, the brain sets an expected normal force. Later stages only adjust that guess.'
+        ]
+      },
+      {
+        id: 2,
+        shortLabel: 'Clouds Close',
+        phaseGroup: 'Atomic Approach',
+        title: 'Electron Clouds of Skin and Object Close',
+        layer: 'Atomic Electron Orbitals',
+        scale: '~10⁻⁹ to 10⁻¹⁰ m',
+        rate: 'Gap shrinks toward ~0.3 nm',
+        flux: 'No nuclear contact',
+        diagTitle: 'APPROACHING ELECTRON CLOUDS',
+        diagScale: 'SCALE: 10⁻¹⁰ m (ANGSTROMS)',
+        color: '#2dd4bf',
+        hex: 0x2dd4bf,
+        anchor: [-0.18, 0.22, 0.18],
+        camPos: [0.55, 0.42, 1.15],
+        camTarget: [-0.02, 0.02, 0.0],
+        nextIds: [3, 4],
+        summary:
+          'As the fingertip nears the cube, the atoms in keratin and the atoms in the object never line up nucleus-to-nucleus. Each atom is a tiny nucleus wrapped in a much larger electron cloud. What closes is the gap between those clouds. At a few tenths of a nanometer the clouds begin to overlap in space, and the easy approach ends.',
+        details: [
+          '<strong>Mostly empty:</strong> A nucleus is ~10⁻¹⁵ m across; the electron cloud is ~10⁻¹⁰ m. Almost all of the “solid” volume is field, not packed matter.',
+          '<strong>Surface chemistry:</strong> Skin lipids, keratin filaments, and the object’s outer atoms present electron density, not hard billiard balls.',
+          '<strong>Van der Waals prelude:</strong> At slightly larger gaps a weak attraction can tug the surfaces together. Once clouds overlap, repulsion takes over.'
+        ]
+      },
+      {
+        id: 3,
+        shortLabel: 'Coulomb Push',
+        phaseGroup: 'Electromagnetic Force',
+        title: 'Electromagnetic Repulsion Pushes Back',
+        layer: 'Coulomb Force Field',
+        scale: 'Force ~ 1/r² between charges',
+        rate: 'Normal force rises in <1 ms',
+        flux: 'The “solid” you feel',
+        diagTitle: 'LIKE-CHARGE ELECTRON REPULSION',
+        diagScale: 'SCALE: 10⁻¹⁰ m FORCE FIELD',
+        color: '#fbbf24',
+        hex: 0xfbbf24,
+        anchor: [0.02, 0.08, 0.28],
+        camPos: [0.72, 0.28, 0.92],
+        camTarget: [0.0, 0.0, 0.02],
+        nextIds: [4, 5],
+        summary:
+          'Electrons on both surfaces carry the same negative charge. When the clouds crowd together, Coulomb’s law produces a repulsive electromagnetic force. That invisible push is the table’s “normal force.” Your skin is not resting on packed atoms. It is hovering on a steep electromagnetic field.',
+        details: [
+          '<strong>Coulomb repulsion:</strong> Like charges repel. Crowding two electron clouds raises electrostatic energy, so the surfaces resist getting closer.',
+          '<strong>Macroscopic normal force:</strong> Billions of atomic-scale pushes add up to the few newtons you call pressing on an object.',
+          '<strong>No mechanical latch:</strong> Nothing hooks skin atoms onto object atoms. Release the muscle force and the field simply lets the gap reopen.'
+        ]
+      },
+      {
+        id: 4,
+        shortLabel: 'Pauli Wall',
+        phaseGroup: 'Quantum Exclusion',
+        title: 'Pauli Exclusion Keeps Atoms From Meeting',
+        layer: 'Fermionic Quantum States',
+        scale: 'Exchange repulsion, << 1 nm',
+        rate: 'Wall steepens exponentially',
+        flux: 'Atoms never occupy same state',
+        diagTitle: 'PAULI EXCLUSION BARRIER',
+        diagScale: 'SCALE: QUANTUM STATE SPACE',
+        color: '#a78bfa',
+        hex: 0xa78bfa,
+        anchor: [0.18, -0.08, 0.22],
+        camPos: [0.95, 0.18, 0.78],
+        camTarget: [0.08, -0.02, 0.0],
+        nextIds: [5],
+        summary:
+          'Coulomb force alone does not explain why matter stays stable. Electrons are fermions: the Pauli exclusion principle forbids two of them from occupying the same quantum state. When orbitals try to overlap, electrons are forced into higher-energy states. That exchange repulsion builds a wall so steep that nuclei remain angstroms apart. Atoms never meet.',
+        details: [
+          '<strong>Pauli exclusion:</strong> No two electrons in a system can share identical quantum numbers. Overlap is paid for with a sharp rise in kinetic energy.',
+          '<strong>Why you cannot pass through the table:</strong> Compressing the clouds further would demand enormous energy. Everyday muscle force barely dents the gap.',
+          '<strong>Solidity is quantum:</strong> The hard stop under your finger is this exclusion wall plus electromagnetism, not little spheres clicking together.'
+        ]
+      },
+      {
+        id: 5,
+        shortLabel: 'Skin Fires',
+        phaseGroup: 'Mechanoreception',
+        title: 'Skin Deforms and Mechanoreceptors Fire',
+        layer: 'Cutaneous Mechanoreceptors',
+        scale: '~10⁻⁴ to 10⁻³ m skin strain',
+        rate: 'Piezo2 opens in milliseconds',
+        flux: 'Force becomes spikes',
+        diagTitle: 'PIEZO2 MECHANOTRANSDUCTION',
+        diagScale: 'SCALE: 10⁻⁵ m (RECEPTOR ENDING)',
+        color: '#fb7185',
+        hex: 0xfb7185,
+        anchor: [-0.22, -0.02, 0.12],
+        camPos: [0.42, 0.22, 0.95],
+        camTarget: [-0.16, -0.02, 0.04],
+        nextIds: [6],
+        summary:
+          'The force field slightly flattens the fingertip pad. That strain stretches membranes around Merkel cells, Meissner corpuscles, Pacinian corpuscles, and Ruffini endings. Piezo2 ion channels snap open, sodium rushes in, and the receptors fire. The nervous system never measures “touch” directly. It measures deformation caused by a field.',
+        details: [
+          '<strong>Four classical endings:</strong> Merkel cells report steady pressure and edges; Meissner corpuscles catch slip; Pacinian corpuscles catch vibration; Ruffini endings catch stretch.',
+          '<strong>Piezo2:</strong> These mechanosensitive channels convert membrane tension into an electrical receptor potential within milliseconds.',
+          '<strong>The dent is the signal:</strong> If the skin did not deform, the brain would get almost no tactile news, even though the force field was present.'
+        ]
+      },
+      {
+        id: 6,
+        shortLabel: 'Nerve Spike',
+        phaseGroup: 'Afferent Pathway',
+        title: 'Action Potentials Race to the Brain',
+        layer: 'Myelinated A-beta Afferents',
+        scale: '~0.7 m path to cortex',
+        rate: '~35–75 m/s conduction',
+        flux: '~20–40 ms to S1',
+        diagTitle: 'SALTATORY TACTILE SPIKE TRAIN',
+        diagScale: 'SCALE: 10⁻⁵ m (AXON MEMBRANE)',
+        color: '#34d399',
+        hex: 0x34d399,
+        anchor: [-0.95, 0.55, 0.08],
+        camPos: [-0.15, 1.05, 2.05],
+        camTarget: [-0.85, 0.48, 0.0],
+        nextIds: [7],
+        summary:
+          'Receptor spikes leap along myelinated A-beta fibers up the arm, enter the spinal cord, and climb the dorsal-column pathway. The medulla and thalamus relay the volley to primary somatosensory cortex. In a few dozen milliseconds the brain receives a coded report of force, slip, and vibration — still with no atom-to-atom contact anywhere on the path.',
+        details: [
+          '<strong>Saltatory conduction:</strong> Voltage-gated sodium channels at nodes of Ranvier regenerate the spike, so the signal jumps from node to node instead of crawling.',
+          '<strong>Dorsal columns:</strong> Fine touch and vibration travel up the spinal cord in a fast, labeled-line pathway rather than through slow pain fibers.',
+          '<strong>Thalamic relay:</strong> The ventral posterolateral nucleus routes the tactile map to the postcentral gyrus, where the fingertip has a huge cortical territory.'
+        ]
+      },
+      {
+        id: 7,
+        shortLabel: 'Brain Paints',
+        phaseGroup: 'Perceptual Render',
+        title: 'The Brain Paints a Feeling of Solid Contact',
+        layer: 'Somatosensory Cortex',
+        scale: 'S1 fingertip map, ~cm of cortex',
+        rate: 'Percept binds in ~100 ms',
+        flux: 'Force field → “I touched it”',
+        diagTitle: 'S1 RENDERS SOLID CONTACT',
+        diagScale: 'SCALE: CORTICAL MAP',
+        color: '#c084fc',
+        hex: 0xc084fc,
+        anchor: [-1.62, 1.42, -0.22],
+        camPos: [-0.55, 1.85, 1.55],
+        camTarget: [-1.45, 1.22, -0.15],
+        nextIds: [8],
+        summary:
+          'Primary somatosensory cortex, together with parietal association areas, turns the spike pattern into a felt object: hard, located at the fingertip, owned by you. That feeling of solidity is a render. The world supplied a force field and a deformed fingertip. The brain supplied the experience of touching a thing.',
+        details: [
+          '<strong>Somatotopic map:</strong> Neighboring skin patches map onto neighboring cortical patches. The fingertip occupies a disproportionately large patch of S1.',
+          '<strong>Predictive binding:</strong> The brain expected a contact force from Stage 1. Matching spikes confirm the prediction and the percept locks in as “solid.”',
+          '<strong>The illusion of contact:</strong> You experience surfaces meeting. Base reality is repulsion, exclusion, and a neural interpretation of those signals.'
+        ]
+      },
+      {
+        id: 8,
+        shortLabel: 'Grip Adjust',
+        phaseGroup: 'Closed Loop',
+        title: 'Motor Cortex Adjusts Grip and the Hand Presses',
+        layer: 'Sensorimotor Feedback',
+        scale: 'Grip force ~1.2–2× slip load',
+        rate: 'Correction in ~70–100 ms',
+        flux: 'Loop closes · next press',
+        diagTitle: 'GRIP-FORCE FEEDBACK CORRECTION',
+        diagScale: 'SCALE: FINGERTIP FORCE',
+        color: '#f472b6',
+        hex: 0xf472b6,
+        anchor: [-0.55, 0.18, 0.32],
+        camPos: [0.15, 0.72, 1.85],
+        camTarget: [-0.35, 0.08, 0.05],
+        nextIds: [1, 2],
+        summary:
+          'The felt force is compared with the planned grip. If the object might slip, motor cortex raises normal force; if the press is already enough, it holds. The hand presses again, electron clouds close again, and the loop repeats. Every “touch” is this cycle: reach, repulsion, spikes, render, adjust.',
+        details: [
+          '<strong>Safety margin:</strong> Healthy grip force sits a little above the slip threshold, constantly updated from tactile afferents.',
+          '<strong>Cerebellar timing:</strong> Predicted sensory consequences are subtracted from actual spikes so only unexpected slip triggers a fast correction.',
+          '<strong>Closed causal loop:</strong> Motor output changes the gap; the gap changes the field; the field changes the spikes; the spikes change the next motor output.'
+        ]
+      }
+    ];
+
+    const PATHWAYS = [
+      { from: 1, to: 2, color: 0x38bdf8, isMain: true, pulses: 3, speed: 0.18, points: [[-1.42, 0.92, -0.18], [-1.05, 0.42, 0.02], [-0.42, 0.12, 0.12], [-0.18, 0.22, 0.18]] },
+      { from: 2, to: 3, color: 0x2dd4bf, isMain: true, pulses: 2, speed: 0.22, points: [[-0.18, 0.22, 0.18], [-0.06, 0.14, 0.24], [0.02, 0.08, 0.28]] },
+      { from: 3, to: 4, color: 0xfbbf24, isMain: true, pulses: 2, speed: 0.24, points: [[0.02, 0.08, 0.28], [0.12, 0.0, 0.26], [0.18, -0.08, 0.22]] },
+      { from: 4, to: 5, color: 0xa78bfa, isMain: true, pulses: 2, speed: 0.2, points: [[0.18, -0.08, 0.22], [0.02, -0.12, 0.18], [-0.22, -0.02, 0.12]] },
+      { from: 5, to: 6, color: 0xfb7185, isMain: true, pulses: 3, speed: 0.28, points: [[-0.22, -0.02, 0.12], [-0.48, 0.18, 0.14], [-0.78, 0.42, 0.1], [-0.95, 0.55, 0.08]] },
+      { from: 6, to: 7, color: 0x34d399, isMain: true, pulses: 3, speed: 0.26, points: [[-0.95, 0.55, 0.08], [-1.22, 0.92, -0.02], [-1.48, 1.22, -0.14], [-1.62, 1.42, -0.22]] },
+      { from: 7, to: 8, color: 0xc084fc, isMain: true, pulses: 3, speed: 0.2, points: [[-1.62, 1.42, -0.22], [-1.28, 1.05, 0.08], [-0.82, 0.48, 0.22], [-0.55, 0.18, 0.32]] },
+      { from: 8, to: 1, color: 0xf472b6, isMain: true, pulses: 3, speed: 0.16, points: [[-0.55, 0.18, 0.32], [-0.95, 0.55, 0.28], [-1.35, 0.95, 0.05], [-1.42, 0.92, -0.18]] }
+    ];
+
+    const container = document.getElementById('canvas-container');
+    const markersLayer = document.getElementById('markers-layer');
+
+    let renderer, scene, camera, controls;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const initW = Math.max(1, container.clientWidth || window.innerWidth);
+      const initH = Math.max(1, container.clientHeight || window.innerHeight);
+      renderer.setSize(initW, initH);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.14;
+      container.appendChild(renderer.domElement);
+    } catch (err) {
+      document.getElementById('webgl-error-msg').textContent = err.message || String(err);
+      document.getElementById('webgl-error').style.display = 'flex';
+      throw err;
+    }
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040915, 0.045);
+
+    camera = new THREE.PerspectiveCamera(
+      42,
+      Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
+      0.05,
+      80
+    );
+
+    const OVERVIEW_POS = new THREE.Vector3(0.15, 1.72, 3.85);
+    const OVERVIEW_TARGET = new THREE.Vector3(-0.42, 0.42, 0.0);
+    camera.position.copy(OVERVIEW_POS);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(OVERVIEW_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 0.45;
+    controls.maxDistance = 12;
+    controls.maxPolarAngle = Math.PI * 0.88;
+    controls.update();
+
+    if (window.REALITY_VIEWPORT) {
+      window.REALITY_VIEWPORT.attach(camera, controls, renderer.domElement);
+    }
+
+    scene.add(new THREE.HemisphereLight(0x88c9ff, 0x10203a, 1.12));
+    const keyLight = new THREE.DirectionalLight(0xfff1d0, 2.15);
+    keyLight.position.set(3.2, 4.4, 2.6);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.05);
+    rimLight.position.set(-4.2, 2.4, -3.2);
+    scene.add(rimLight);
+    const gapLight = new THREE.PointLight(0x38bdf8, 1.8, 3.2);
+    gapLight.position.set(0.0, 0.18, 0.35);
+    scene.add(gapLight);
+
+    const gridHelper = new THREE.GridHelper(10, 28, 0x1c3a63, 0x0b1629);
+    gridHelper.position.y = -0.72;
+    scene.add(gridHelper);
+
+    {
+      const starCount = 380;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const r = 12 + Math.random() * 18;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.62;
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = Math.max(-1, r * Math.cos(phi) + 0.8);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
+        color: 0x93c5fd, size: 0.045, transparent: true, opacity: 0.5, depthWrite: false
+      })));
+    }
+
+    function createSoftSpriteTexture(innerColor, midColor, outerColor = 'rgba(0,0,0,0)') {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.42, midColor);
+      grad.addColorStop(1, outerColor);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const glowCyan = createSoftSpriteTexture('rgba(186,230,253,1)', 'rgba(56,189,248,0.55)');
+    const glowAmber = createSoftSpriteTexture('rgba(254,243,199,1)', 'rgba(251,191,36,0.5)');
+    const glowViolet = createSoftSpriteTexture('rgba(221,214,254,1)', 'rgba(167,139,250,0.5)');
+
+    function outlinedMesh(geo, fill, line, fillOp = 0.22, lineOp = 0.72) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: fill,
+        transparent: true,
+        opacity: fillOp,
+        roughness: 0.42,
+        metalness: 0.08,
+        depthWrite: fillOp > 0.55
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo, 16),
+        new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: lineOp })
+      );
+      group.add(mesh);
+      group.add(edges);
+      group.userData.mesh = mesh;
+      group.userData.mat = mat;
+      group.userData.edges = edges;
+      return group;
+    }
+
+    const table = outlinedMesh(new THREE.BoxGeometry(3.6, 0.08, 1.8), 0x0c2444, 0x38bdf8, 0.55, 0.45);
+    table.position.set(-0.15, -0.58, 0);
+    scene.add(table);
+
+    const cubeGroup = new THREE.Group();
+    cubeGroup.position.set(0.38, -0.18, 0);
+    scene.add(cubeGroup);
+    const cube = outlinedMesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), 0x123056, 0x7dd3fc, 0.38, 0.85);
+    cubeGroup.add(cube);
+
+    const objectNuclei = [];
+    const objectClouds = [];
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        const y = -0.22 + i * 0.145;
+        const z = -0.22 + j * 0.145;
+        const nucleus = new THREE.Mesh(
+          new THREE.SphereGeometry(0.018, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+        );
+        nucleus.position.set(-0.30, y, z);
+        cubeGroup.add(nucleus);
+        objectNuclei.push(nucleus);
+        const cloud = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 12, 12),
+          new THREE.MeshBasicMaterial({
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.16,
+            depthWrite: false
+          })
+        );
+        cloud.position.copy(nucleus.position);
+        cubeGroup.add(cloud);
+        objectClouds.push(cloud);
+      }
+    }
+
+    const armGroup = new THREE.Group();
+    scene.add(armGroup);
+
+    const upperArm = outlinedMesh(new THREE.CylinderGeometry(0.055, 0.07, 0.72, 10), 0x0e2a4d, 0x34d399, 0.34, 0.7);
+    upperArm.position.set(-1.52, 0.78, -0.12);
+    upperArm.rotation.z = 0.55;
+    armGroup.add(upperArm);
+
+    const forearm = outlinedMesh(new THREE.CylinderGeometry(0.042, 0.055, 0.62, 10), 0x0e2a4d, 0x38bdf8, 0.34, 0.72);
+    forearm.position.set(-1.12, 0.28, -0.02);
+    forearm.rotation.z = 1.15;
+    armGroup.add(forearm);
+
+    const handGroup = new THREE.Group();
+    scene.add(handGroup);
+
+    const palm = outlinedMesh(new THREE.BoxGeometry(0.22, 0.055, 0.18), 0x0c2444, 0x34d399, 0.36, 0.78);
+    palm.position.set(-0.08, 0.0, 0.0);
+    handGroup.add(palm);
+
+    function addFinger(x, z, len, radius, curl) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.0, z);
+      const prox = outlinedMesh(new THREE.CylinderGeometry(radius * 0.86, radius, len, 8), 0x0e2a4d, 0x38bdf8, 0.4, 0.8);
+      prox.rotation.z = Math.PI / 2;
+      prox.position.set(len * 0.5, 0, 0);
+      g.add(prox);
+      const dist = outlinedMesh(new THREE.CylinderGeometry(radius * 0.7, radius * 0.86, len * 0.82, 8), 0x0e2a4d, 0x7dd3fc, 0.42, 0.82);
+      dist.rotation.z = Math.PI / 2;
+      dist.position.set(len + len * 0.38, 0, 0);
+      g.add(dist);
+      g.rotation.y = curl;
+      handGroup.add(g);
+      return g;
+    }
+
+    addFinger(0.02, -0.07, 0.11, 0.018, 0.18);
+    const indexFinger = addFinger(0.03, -0.02, 0.13, 0.019, 0.02);
+    addFinger(0.02, 0.035, 0.12, 0.018, -0.08);
+    addFinger(0.0, 0.085, 0.09, 0.016, -0.2);
+    const thumb = outlinedMesh(new THREE.CylinderGeometry(0.018, 0.022, 0.12, 8), 0x0e2a4d, 0x34d399, 0.4, 0.78);
+    thumb.rotation.z = 1.15;
+    thumb.position.set(-0.08, -0.01, -0.12);
+    handGroup.add(thumb);
+
+    const fingertipPad = outlinedMesh(new THREE.SphereGeometry(0.034, 14, 12), 0x123056, 0x7dd3fc, 0.5, 0.9);
+    fingertipPad.scale.set(1.15, 0.82, 1.05);
+    fingertipPad.position.set(0.30, 0.0, -0.02);
+    handGroup.add(fingertipPad);
+
+    const skinNuclei = [];
+    const skinClouds = [];
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        const nucleus = new THREE.Mesh(
+          new THREE.SphereGeometry(0.01, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xf472b6 })
+        );
+        nucleus.position.set(0.325, -0.016 + i * 0.016, -0.036 + j * 0.016);
+        handGroup.add(nucleus);
+        skinNuclei.push(nucleus);
+        const cloud = new THREE.Mesh(
+          new THREE.SphereGeometry(0.028, 10, 10),
+          new THREE.MeshBasicMaterial({
+            color: 0xfb7185,
+            transparent: true,
+            opacity: 0.18,
+            depthWrite: false
+          })
+        );
+        cloud.position.copy(nucleus.position);
+        handGroup.add(cloud);
+        skinClouds.push(cloud);
+      }
+    }
+
+    const receptorGroup = new THREE.Group();
+    handGroup.add(receptorGroup);
+    const receptors = [];
+    const receptorColors = [0xfb7185, 0xfbbf24, 0x38bdf8, 0x34d399];
+    for (let i = 0; i < 8; i++) {
+      const rec = new THREE.Mesh(
+        new THREE.SphereGeometry(0.008, 8, 8),
+        new THREE.MeshBasicMaterial({ color: receptorColors[i % 4], transparent: true, opacity: 0.15 })
+      );
+      rec.position.set(0.27, -0.02 + (i % 4) * 0.012, -0.04 + Math.floor(i / 4) * 0.04);
+      receptorGroup.add(rec);
+      receptors.push(rec);
+    }
+
+    const fieldLines = [];
+    for (let i = 0; i < 7; i++) {
+      const mat = new THREE.LineBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.0
+      });
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(),
+        new THREE.Vector3()
+      ]);
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      fieldLines.push(line);
+    }
+
+    const brainGroup = new THREE.Group();
+    brainGroup.position.set(-1.62, 1.38, -0.28);
+    scene.add(brainGroup);
+    const brain = outlinedMesh(new THREE.SphereGeometry(0.22, 18, 14), 0x1a1440, 0xc084fc, 0.28, 0.8);
+    brain.scale.set(1.15, 0.92, 1.0);
+    brainGroup.add(brain);
+    const brainGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowViolet,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }));
+    brainGlow.scale.set(0.85, 0.7, 1);
+    brainGroup.add(brainGlow);
+
+    const nerveCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.22, 0.02, 0.02),
+      new THREE.Vector3(-0.62, 0.18, 0.06),
+      new THREE.Vector3(-1.05, 0.48, 0.02),
+      new THREE.Vector3(-1.38, 0.95, -0.12),
+      new THREE.Vector3(-1.58, 1.28, -0.24)
+    ]);
+    const nerveTube = new THREE.Mesh(
+      new THREE.TubeGeometry(nerveCurve, 48, 0.012, 6, false),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.45 })
+    );
+    scene.add(nerveTube);
+
+    const motorCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.58, 1.32, -0.18),
+      new THREE.Vector3(-1.42, 0.95, 0.08),
+      new THREE.Vector3(-1.05, 0.42, 0.16),
+      new THREE.Vector3(-0.62, 0.12, 0.12),
+      new THREE.Vector3(-0.28, 0.02, 0.04)
+    ]);
+    const motorTube = new THREE.Mesh(
+      new THREE.TubeGeometry(motorCurve, 48, 0.01, 6, false),
+      new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.38 })
+    );
+    scene.add(motorTube);
+
+    const spikeGeo = new THREE.SphereGeometry(0.022, 10, 10);
+    const afferentSpike = new THREE.Mesh(spikeGeo, new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+    scene.add(afferentSpike);
+    const motorSpike = new THREE.Mesh(spikeGeo, new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+    scene.add(motorSpike);
+
+    const gapHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.09, 0.006, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+    );
+    gapHalo.rotation.y = Math.PI / 2;
+    scene.add(gapHalo);
+
+    const pathwaysGroup = new THREE.Group();
+    scene.add(pathwaysGroup);
+    const pathwayVisuals = [];
+    const animatedPulses = [];
+    const coneGeo = new THREE.ConeGeometry(0.028, 0.08, 8);
+    coneGeo.rotateX(Math.PI * 0.5);
+
+    PATHWAYS.forEach((pw) => {
+      const curve = new THREE.CatmullRomCurve3(pw.points.map((p) => new THREE.Vector3(...p)));
+      const tubeMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 36, pw.isMain ? 0.01 : 0.007, 6, false),
+        new THREE.MeshBasicMaterial({ color: pw.color, transparent: true, opacity: 0.38, depthWrite: false })
+      );
+      pathwaysGroup.add(tubeMesh);
+      for (let k = 0; k < pw.pulses; k++) {
+        const arrowMat = new THREE.MeshBasicMaterial({ color: pw.color, transparent: true, opacity: 0.92, depthWrite: false });
+        const arrowMesh = new THREE.Mesh(coneGeo, arrowMat);
+        pathwaysGroup.add(arrowMesh);
+        animatedPulses.push({
+          mesh: arrowMesh,
+          mat: arrowMat,
+          curve,
+          offset: k / pw.pulses,
+          speed: pw.speed,
+          from: pw.from,
+          to: pw.to,
+          isMain: pw.isMain
+        });
+      }
+      pathwayVisuals.push({ pw, tubeMesh, tubeMat: tubeMesh.material, baseOpacity: 0.38 });
+    });
+
+    const clickableOrbs = [];
+    const indicatorObjects = [];
+    const stepNavBar = document.getElementById('step-nav-bar');
+
+    STEPS.forEach((step) => {
+      const anchorVec = new THREE.Vector3(...step.anchor);
+      const orbGroup = new THREE.Group();
+      orbGroup.position.copy(anchorVec);
+      scene.add(orbGroup);
+
+      const hitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 12, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.userData = { stepId: step.id };
+      orbGroup.add(hitMesh);
+      clickableOrbs.push(hitMesh);
+
+      const coreMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.045, 16, 16),
+        new THREE.MeshBasicMaterial({ color: step.hex })
+      );
+      coreMesh.userData = { stepId: step.id };
+      orbGroup.add(coreMesh);
+      clickableOrbs.push(coreMesh);
+
+      const ringMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.06, 0.08, 24),
+        new THREE.MeshBasicMaterial({ color: step.hex, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false })
+      );
+      orbGroup.add(ringMesh);
+
+      const badge = document.createElement('button');
+      badge.className = 'node-badge';
+      const numStr = `0${step.id}`;
+      badge.innerHTML = `<span class="node-num" style="background:${step.color}">${numStr}</span><span>${step.shortLabel}</span>`;
+      badge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stopGuidedTour();
+        selectStep(step.id, true);
+      });
+      markersLayer.appendChild(badge);
+
+      const pill = document.createElement('button');
+      pill.className = 'step-pill';
+      pill.innerHTML = `<span class="dot" style="background:${step.color}"></span>${step.id}`;
+      pill.title = `${numStr}. ${step.title}`;
+      pill.addEventListener('click', () => {
+        stopGuidedTour();
+        selectStep(step.id, true);
+      });
+      stepNavBar.appendChild(pill);
+
+      indicatorObjects.push({ step, anchorVec, orbGroup, coreMesh, ringMesh, badge, pill });
+    });
+
+    const microCanvas = document.getElementById('micro-canvas');
+    const mCtx = microCanvas.getContext('2d');
+    const MICRO_LOGICAL_W = 384;
+    const MICRO_LOGICAL_H = 158;
+
+    function configureMicroCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      microCanvas.width = Math.round(MICRO_LOGICAL_W * dpr);
+      microCanvas.height = Math.round(MICRO_LOGICAL_H * dpr);
+      mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    configureMicroCanvas();
+
+    function drawGrid() {
+      mCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      mCtx.lineWidth = 1;
+      for (let x = 0; x < MICRO_LOGICAL_W; x += 24) {
+        mCtx.beginPath(); mCtx.moveTo(x, 0); mCtx.lineTo(x, MICRO_LOGICAL_H); mCtx.stroke();
+      }
+      for (let y = 0; y < MICRO_LOGICAL_H; y += 24) {
+        mCtx.beginPath(); mCtx.moveTo(0, y); mCtx.lineTo(MICRO_LOGICAL_W, y); mCtx.stroke();
+      }
+    }
+
+    function drawMicroDiagram(stepId, t) {
+      const w = MICRO_LOGICAL_W;
+      const h = MICRO_LOGICAL_H;
+      mCtx.clearRect(0, 0, w, h);
+      drawGrid();
+      mCtx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+
+      if (stepId === 1) {
+        const reach = 70 + Math.sin(t * 1.6) * 28;
+        mCtx.strokeStyle = '#38bdf8';
+        mCtx.lineWidth = 3;
+        mCtx.beginPath();
+        mCtx.moveTo(36, 108);
+        mCtx.quadraticCurveTo(90, 40, reach + 40, 78);
+        mCtx.stroke();
+        mCtx.fillStyle = '#7dd3fc';
+        mCtx.beginPath(); mCtx.arc(reach + 48, 78, 8, 0, Math.PI * 2); mCtx.fill();
+        mCtx.strokeStyle = '#fbbf24';
+        mCtx.strokeRect(300, 52, 52, 52);
+        mCtx.fillStyle = '#bae6fd';
+        mCtx.fillText('MOTOR REACH  →  OBJECT STILL UNTOUCHED', 16, 22);
+      } else if (stepId === 2) {
+        const close = 10 + (Math.sin(t * 2.0) * 0.5 + 0.5) * 16;
+        for (let i = 0; i < 5; i++) {
+          const x = 58 + i * 58;
+          const g1 = mCtx.createRadialGradient(x, 52, 2, x, 52, 22);
+          g1.addColorStop(0, '#fb7185'); g1.addColorStop(1, 'rgba(251,113,133,0)');
+          mCtx.fillStyle = g1; mCtx.beginPath(); mCtx.arc(x, 52, 22, 0, Math.PI * 2); mCtx.fill();
+          const g2 = mCtx.createRadialGradient(x, 52 + 36 + close, 2, x, 52 + 36 + close, 22);
+          g2.addColorStop(0, '#38bdf8'); g2.addColorStop(1, 'rgba(56,189,248,0)');
+          mCtx.fillStyle = g2; mCtx.beginPath(); mCtx.arc(x, 52 + 36 + close, 22, 0, Math.PI * 2); mCtx.fill();
+        }
+        mCtx.fillStyle = '#99f6e4';
+        mCtx.fillText('SKIN e⁻ CLOUDS', 16, 20);
+        mCtx.fillText('OBJECT e⁻ CLOUDS  ·  GAP STILL OPEN', 16, h - 10);
+      } else if (stepId === 3) {
+        const pulse = 0.45 + 0.55 * (Math.sin(t * 4.0) * 0.5 + 0.5);
+        for (let i = 0; i < 6; i++) {
+          const x = 48 + i * 54;
+          mCtx.strokeStyle = `rgba(251,191,36,${0.25 + pulse * 0.6})`;
+          mCtx.setLineDash([4, 4]);
+          mCtx.beginPath(); mCtx.moveTo(x, 58); mCtx.lineTo(x, 104); mCtx.stroke();
+          mCtx.setLineDash([]);
+          mCtx.fillStyle = '#fb7185'; mCtx.beginPath(); mCtx.arc(x, 48, 10, 0, Math.PI * 2); mCtx.fill();
+          mCtx.fillStyle = '#38bdf8'; mCtx.beginPath(); mCtx.arc(x, 114, 10, 0, Math.PI * 2); mCtx.fill();
+        }
+        mCtx.fillStyle = '#fde68a';
+        mCtx.fillText('COULOMB REPULSION  ·  LIKE CHARGES PUSH APART', 16, 20);
+      } else if (stepId === 4) {
+        mCtx.strokeStyle = '#a78bfa';
+        mCtx.lineWidth = 2;
+        mCtx.strokeRect(28, 40, 140, 84);
+        mCtx.strokeRect(216, 40, 140, 84);
+        mCtx.fillStyle = '#ddd6fe';
+        mCtx.fillText('STATE A', 72, 36);
+        mCtx.fillText('STATE B', 260, 36);
+        const bounce = 70 + Math.sin(t * 5.0) * 18;
+        mCtx.fillStyle = '#c4b5fd';
+        mCtx.beginPath(); mCtx.arc(98, bounce, 8, 0, Math.PI * 2); mCtx.fill();
+        mCtx.beginPath(); mCtx.arc(286, 158 - bounce, 8, 0, Math.PI * 2); mCtx.fill();
+        mCtx.fillStyle = '#f0abfc';
+        mCtx.font = '12px ui-monospace, monospace';
+        mCtx.fillText('≠', 184, 86);
+        mCtx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        mCtx.fillStyle = '#ddd6fe';
+        mCtx.fillText('PAULI: TWO FERMIONS CANNOT SHARE ONE STATE', 16, 20);
+      } else if (stepId === 5) {
+        const dent = 10 + Math.sin(t * 3.2) * 6;
+        mCtx.fillStyle = 'rgba(251,113,133,0.25)';
+        mCtx.beginPath();
+        mCtx.moveTo(30, 48);
+        mCtx.quadraticCurveTo(192, 48 + dent, 354, 48);
+        mCtx.lineTo(354, 128);
+        mCtx.lineTo(30, 128);
+        mCtx.closePath();
+        mCtx.fill();
+        for (let i = 0; i < 6; i++) {
+          const fire = (Math.sin(t * 8 + i) * 0.5 + 0.5);
+          mCtx.fillStyle = `rgba(251,191,36,${0.3 + fire * 0.7})`;
+          mCtx.beginPath(); mCtx.arc(60 + i * 50, 96, 6 + fire * 3, 0, Math.PI * 2); mCtx.fill();
+        }
+        mCtx.fillStyle = '#fecdd3';
+        mCtx.fillText('SKIN STRAIN OPENS PIEZO2  ·  RECEPTORS FIRE', 16, 20);
+      } else if (stepId === 6) {
+        mCtx.strokeStyle = 'rgba(52,211,153,0.45)';
+        mCtx.strokeRect(24, 62, w - 48, 28);
+        const x = 24 + ((t * 180) % (w - 48));
+        const grad = mCtx.createLinearGradient(x - 30, 0, x + 10, 0);
+        grad.addColorStop(0, 'rgba(52,211,153,0)');
+        grad.addColorStop(1, 'rgba(167,243,208,0.95)');
+        mCtx.fillStyle = grad;
+        mCtx.fillRect(24, 63, w - 48, 26);
+        mCtx.fillStyle = '#6ee7b7';
+        mCtx.fillText('A-BETA SPIKE  ·  ~35–75 m/s TOWARD S1', 16, 28);
+        mCtx.fillText('NODES OF RANVIER', 16, 128);
+      } else if (stepId === 7) {
+        const glow = 0.35 + 0.65 * (Math.sin(t * 2.4) * 0.5 + 0.5);
+        mCtx.fillStyle = `rgba(192,132,252,${0.18 + glow * 0.35})`;
+        mCtx.beginPath(); mCtx.ellipse(192, 86, 110, 48, 0, 0, Math.PI * 2); mCtx.fill();
+        mCtx.strokeStyle = '#c084fc';
+        mCtx.stroke();
+        mCtx.fillStyle = '#f5d0fe';
+        mCtx.beginPath(); mCtx.arc(248, 78, 10 + glow * 6, 0, Math.PI * 2); mCtx.fill();
+        mCtx.fillStyle = '#e9d5ff';
+        mCtx.fillText('S1 FINGERTIP MAP LIGHTS UP  ·  “SOLID CONTACT”', 16, 20);
+      } else {
+        const force = 0.55 + 0.45 * (Math.sin(t * 2.2) * 0.5 + 0.5);
+        mCtx.fillStyle = '#f9a8d4';
+        mCtx.fillRect(48, 118 - force * 70, 36, force * 70);
+        mCtx.fillStyle = '#67e8f9';
+        mCtx.fillRect(120, 118 - 52, 36, 52);
+        mCtx.strokeStyle = '#f472b6';
+        mCtx.beginPath();
+        mCtx.moveTo(190, 110);
+        for (let x = 190; x < 350; x++) {
+          mCtx.lineTo(x, 78 + Math.sin(t * 3 + x * 0.05) * 16);
+        }
+        mCtx.stroke();
+        mCtx.fillStyle = '#fbcfe8';
+        mCtx.fillText('GRIP FORCE UPDATED  ·  HAND PRESSES AGAIN', 16, 20);
+        mCtx.fillText('PLAN', 46, 140);
+        mCtx.fillText('SLIP', 118, 140);
+      }
+    }
+
+    let activeStepId = null;
+    let camTransition = null;
+    let isPlaying = true;
+    let simSpeed = 1.0;
+    let pressForce = 1.0;
+    let isXRay = false;
+    let showPathways = true;
+    let showLabels = true;
+    let tourTimer = null;
+
+    const sidebar = document.getElementById('sidebar');
+    const sbKicker = document.getElementById('sb-kicker');
+    const sbTitle = document.getElementById('sb-title');
+    const sbDiagTitle = document.getElementById('sb-diag-title');
+    const sbDiagScale = document.getElementById('sb-diag-scale');
+    const sbLayer = document.getElementById('sb-layer');
+    const sbScale = document.getElementById('sb-scale');
+    const sbRate = document.getElementById('sb-rate');
+    const sbFlux = document.getElementById('sb-flux');
+    const sbSummary = document.getElementById('sb-summary');
+    const sbDetails = document.getElementById('sb-details');
+    const sbBranches = document.getElementById('sb-branches');
+    const sbFooterIdx = document.getElementById('sb-footer-idx');
+    const btnPlay = document.getElementById('btn-play');
+    const btnTour = document.getElementById('btn-tour');
+    const btnXRay = document.getElementById('btn-xray');
+    const btnPathways = document.getElementById('btn-pathways');
+    const btnLabels = document.getElementById('btn-labels');
+    const sliderSpeed = document.getElementById('slider-speed');
+    const lblSpeed = document.getElementById('lbl-speed');
+    const sliderPress = document.getElementById('slider-press');
+    const lblPress = document.getElementById('lbl-press');
+    const gapNmEl = document.getElementById('gap-nm');
+    const gapNoteEl = document.getElementById('gap-note');
+
+    function setXRayMode(enabled) {
+      isXRay = enabled;
+      btnXRay.classList.toggle('active', isXRay);
+      palm.userData.mat.opacity = isXRay ? 0.12 : 0.36;
+      fingertipPad.userData.mat.opacity = isXRay ? 0.14 : 0.5;
+      cube.userData.mat.opacity = isXRay ? 0.16 : 0.38;
+      receptors.forEach((r) => { r.material.opacity = isXRay ? 0.95 : 0.15; });
+      skinClouds.forEach((c) => { c.material.opacity = isXRay ? 0.38 : 0.18; });
+      objectClouds.forEach((c) => { c.material.opacity = isXRay ? 0.34 : 0.16; });
+    }
+
+    function syncUrlState(stepId) {
+      try {
+        const url = new URL(window.location.href);
+        if (stepId) {
+          url.searchParams.set('step', String(stepId));
+          url.hash = `step-${stepId}`;
+        } else {
+          url.searchParams.delete('step');
+          url.hash = '';
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {
+        if (stepId) window.location.hash = `step-${stepId}`;
+      }
+    }
+
+    function selectStep(stepId, updateHistory = true) {
+      const step = STEPS.find((s) => s.id === stepId);
+      if (!step) return;
+      activeStepId = step.id;
+      const numStr = `0${step.id}`;
+      sbKicker.textContent = `STAGE ${numStr} / 08 · ${step.phaseGroup.toUpperCase()}`;
+      sbKicker.style.color = step.color;
+      sbTitle.textContent = step.title;
+      sbDiagTitle.textContent = step.diagTitle;
+      sbDiagScale.textContent = step.diagScale;
+      sbLayer.textContent = step.layer;
+      sbScale.textContent = step.scale;
+      sbRate.textContent = step.rate;
+      sbFlux.textContent = step.flux;
+      sbSummary.textContent = step.summary;
+      sbFooterIdx.textContent = `${step.id} of ${STEPS.length}`;
+      sbDetails.innerHTML = '';
+      step.details.forEach((html) => {
+        const li = document.createElement('li');
+        li.style.borderLeftColor = step.color;
+        li.innerHTML = html;
+        sbDetails.appendChild(li);
+      });
+      sbBranches.innerHTML = '';
+      step.nextIds.forEach((nid) => {
+        const target = STEPS.find((s) => s.id === nid);
+        if (!target) return;
+        const btn = document.createElement('button');
+        btn.className = 'branch-pill';
+        btn.innerHTML = `<span class="branch-dot" style="background:${target.color}"></span>0${target.id} ${target.shortLabel} &rarr;`;
+        btn.addEventListener('click', () => {
+          stopGuidedTour();
+          selectStep(target.id, true);
+        });
+        sbBranches.appendChild(btn);
+      });
+      sidebar.classList.add('open');
+      document.body.classList.add('sidebar-open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      sidebar.querySelector('.sidebar-body').scrollTop = 0;
+      const relatedSet = new Set([step.id, ...step.nextIds]);
+      indicatorObjects.forEach((obj) => {
+        const isAct = obj.step.id === step.id;
+        obj.badge.classList.toggle('active', isAct);
+        obj.badge.classList.toggle('dimmed', !relatedSet.has(obj.step.id));
+        obj.pill.classList.toggle('active', isAct);
+      });
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...step.camPos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...step.camTarget),
+        progress: 0
+      };
+      if (updateHistory) syncUrlState(step.id);
+    }
+
+    function clearSelection(updateHistory = true) {
+      activeStepId = null;
+      sidebar.classList.remove('open');
+      document.body.classList.remove('sidebar-open');
+      sidebar.setAttribute('aria-hidden', 'true');
+      indicatorObjects.forEach((obj) => {
+        obj.badge.classList.remove('active', 'dimmed');
+        obj.pill.classList.remove('active');
+      });
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: OVERVIEW_POS.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: OVERVIEW_TARGET.clone(),
+        progress: 0
+      };
+      if (updateHistory) syncUrlState(null);
+    }
+
+    function startGuidedTour() {
+      stopGuidedTour();
+      btnTour.classList.add('tour-on');
+      btnTour.textContent = 'Stop Tour';
+      if (!activeStepId) selectStep(1, true);
+      tourTimer = setInterval(() => {
+        const next = !activeStepId || activeStepId >= STEPS.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      }, 8500);
+    }
+
+    function stopGuidedTour() {
+      if (tourTimer) {
+        clearInterval(tourTimer);
+        tourTimer = null;
+      }
+      btnTour.classList.remove('tour-on');
+      btnTour.textContent = 'Guided Tour';
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      camTransition = null;
+    });
+    renderer.domElement.addEventListener('wheel', () => { camTransition = null; }, { passive: true });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableOrbs, false);
+      if (hits.length > 0 && hits[0].object.userData.stepId) {
+        stopGuidedTour();
+        selectStep(hits[0].object.userData.stepId, true);
+      }
+    });
+
+    document.getElementById('btn-overview').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-close-sidebar').addEventListener('click', () => {
+      stopGuidedTour();
+      clearSelection(true);
+    });
+    document.getElementById('btn-prev-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const prev = !activeStepId || activeStepId === 1 ? STEPS.length : activeStepId - 1;
+      selectStep(prev, true);
+    });
+    document.getElementById('btn-next-step').addEventListener('click', () => {
+      stopGuidedTour();
+      const next = !activeStepId || activeStepId === STEPS.length ? 1 : activeStepId + 1;
+      selectStep(next, true);
+    });
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      btnPlay.classList.toggle('active', isPlaying);
+    });
+    btnTour.addEventListener('click', () => {
+      if (tourTimer) stopGuidedTour();
+      else startGuidedTour();
+    });
+    btnXRay.addEventListener('click', () => setXRayMode(!isXRay));
+    btnPathways.addEventListener('click', () => {
+      showPathways = !showPathways;
+      btnPathways.classList.toggle('active', showPathways);
+      pathwaysGroup.visible = showPathways;
+    });
+    btnLabels.addEventListener('click', () => {
+      showLabels = !showLabels;
+      btnLabels.classList.toggle('active', showLabels);
+      markersLayer.style.display = showLabels ? 'block' : 'none';
+    });
+    sliderSpeed.addEventListener('input', () => {
+      simSpeed = parseFloat(sliderSpeed.value);
+      lblSpeed.textContent = `${simSpeed.toFixed(1)}×`;
+    });
+    sliderPress.addEventListener('input', () => {
+      pressForce = parseFloat(sliderPress.value);
+      lblPress.textContent = `${pressForce.toFixed(1)}×`;
+    });
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      const toast = document.getElementById('toast');
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.textContent = `Copied deep link for Stage ${activeStepId}`;
+      } catch (_) {
+        toast.textContent = `Share URL: ?step=${activeStepId}`;
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2300);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') {
+        stopGuidedTour();
+        clearSelection(true);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        isPlaying = !isPlaying;
+        btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+        btnPlay.classList.toggle('active', isPlaying);
+      } else if (e.key === 'x' || e.key === 'X') {
+        setXRayMode(!isXRay);
+      } else if (e.key >= '1' && e.key <= '8') {
+        stopGuidedTour();
+        selectStep(Number(e.key), true);
+      } else if (e.key === 'ArrowRight') {
+        stopGuidedTour();
+        const next = !activeStepId || activeStepId === STEPS.length ? 1 : activeStepId + 1;
+        selectStep(next, true);
+      } else if (e.key === 'ArrowLeft') {
+        stopGuidedTour();
+        const prev = !activeStepId || activeStepId === 1 ? STEPS.length : activeStepId - 1;
+        selectStep(prev, true);
+      }
+    });
+
+    function parseInitialDeepLink() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qStep = Number(params.get('step'));
+        if (qStep >= 1 && qStep <= STEPS.length) return qStep;
+      } catch (_) {}
+      const hashMatch = window.location.hash.match(/step-(\d+)/);
+      if (hashMatch) {
+        const n = Number(hashMatch[1]);
+        if (n >= 1 && n <= STEPS.length) return n;
+      }
+      return null;
+    }
+
+    const initialStep = parseInitialDeepLink();
+    if (initialStep) {
+      const targetStep = STEPS.find((s) => s.id === initialStep);
+      if (targetStep) {
+        camera.position.set(...targetStep.camPos);
+        controls.target.set(...targetStep.camTarget);
+        controls.update();
+        selectStep(initialStep, false);
+      }
+    }
+
+    function handleResize() {
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      configureMicroCanvas();
+    }
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(container);
+    }
+
+    const clock = new THREE.Clock();
+    const tempVec = new THREE.Vector3();
+    const tipWorld = new THREE.Vector3();
+    const objWorld = new THREE.Vector3();
+    let simTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = isPlaying ? rawDt * simSpeed : 0;
+      simTime += dt;
+
+      const cycle = (Math.sin(simTime * 1.05) + 1) * 0.5;
+      const pressAmt = pressForce * (0.28 + 0.72 * cycle);
+      const gapNm = 0.46 / (0.42 + pressAmt * 0.55);
+      const visualGap = 0.055 + gapNm * 0.12;
+
+      handGroup.position.set(-0.62 + cycle * 0.18 * Math.min(pressForce, 1.6), -0.04, 0.0);
+      handGroup.rotation.z = -0.08 + cycle * 0.04;
+      const dent = Math.min(0.42, 0.08 + pressAmt * 0.12);
+      fingertipPad.scale.set(1.15 + dent * 0.25, 0.82 - dent * 0.28, 1.05 + dent * 0.18);
+
+      fingertipPad.getWorldPosition(tipWorld);
+      cubeGroup.getWorldPosition(objWorld);
+      const cubeFaceX = cubeGroup.position.x - 0.31;
+      const tipX = handGroup.position.x + 0.33;
+      const actualGap = Math.max(0.04, cubeFaceX - tipX);
+      gapHalo.position.set((tipX + cubeFaceX) * 0.5, handGroup.position.y, 0.0);
+      gapHalo.scale.setScalar(0.85 + actualGap * 2.2);
+      gapHalo.material.opacity = 0.35 + pressAmt * 0.25;
+      gapLight.intensity = 1.1 + pressAmt * 1.4;
+      gapLight.position.set(gapHalo.position.x, 0.12, 0.28);
+
+      fieldLines.forEach((line, i) => {
+        const z = -0.12 + i * 0.04;
+        const y = -0.05 + (i % 3) * 0.03;
+        const pts = [
+          new THREE.Vector3(tipX + 0.01, y, z),
+          new THREE.Vector3(cubeFaceX - 0.01, y, z)
+        ];
+        line.geometry.setFromPoints(pts);
+        line.material.opacity = Math.min(0.9, 0.08 + pressAmt * 0.38);
+      });
+
+      const cloudPulse = 1 + Math.sin(simTime * 3.2) * 0.06;
+      skinClouds.forEach((c, i) => c.scale.setScalar(cloudPulse + pressAmt * 0.08 + (i % 3) * 0.01));
+      objectClouds.forEach((c, i) => c.scale.setScalar(cloudPulse + pressAmt * 0.07));
+      receptors.forEach((r, i) => {
+        const fire = Math.max(0, Math.sin(simTime * 9 + i) * pressAmt);
+        r.scale.setScalar(1 + fire * 0.8);
+      });
+
+      const affT = (simTime * 0.35) % 1;
+      afferentSpike.position.copy(nerveCurve.getPointAt(affT));
+      const motT = (simTime * 0.28 + 0.4) % 1;
+      motorSpike.position.copy(motorCurve.getPointAt(motT));
+      brainGlow.material.opacity = 0.22 + 0.28 * ((Math.sin(simTime * 2.1) + 1) * 0.5) * (0.6 + pressAmt * 0.3);
+      brain.rotation.y = simTime * 0.15;
+
+      gapNmEl.textContent = `${gapNm.toFixed(2)} nm`;
+      gapNoteEl.textContent = gapNm < 0.22
+        ? 'Pauli wall steep · nuclei still apart'
+        : 'Nuclei stay apart · force field only';
+
+      pathwayVisuals.forEach(({ pw, tubeMat, baseOpacity }) => {
+        const isConnected = activeStepId && (pw.from === activeStepId || pw.to === activeStepId);
+        tubeMat.opacity = activeStepId ? (isConnected ? 0.82 : 0.1) : baseOpacity;
+      });
+      animatedPulses.forEach((p) => {
+        const isConnected = activeStepId && (p.from === activeStepId || p.to === activeStepId);
+        p.offset = (p.offset + dt * p.speed * (isConnected ? 1.55 : 1)) % 1;
+        const pos = p.curve.getPointAt(p.offset);
+        const tangent = p.curve.getTangentAt(p.offset);
+        p.mesh.position.copy(pos);
+        p.mesh.lookAt(pos.clone().add(tangent));
+        p.mesh.scale.setScalar(isConnected ? 1.35 : 0.95);
+        p.mat.opacity = activeStepId ? (isConnected ? 1 : 0.18) : 0.9;
+      });
+
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + rawDt * 1.55);
+        const t = camTransition.progress;
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (t >= 1) camTransition = null;
+      }
+      controls.update();
+
+      const widthHalf = Math.max(1, container.clientWidth) * 0.5;
+      const heightHalf = Math.max(1, container.clientHeight) * 0.5;
+      const VP = window.REALITY_VIEWPORT;
+      indicatorObjects.forEach((obj, idx) => {
+        obj.ringMesh.lookAt(camera.position);
+        const isAct = activeStepId === obj.step.id;
+        const camDist = camera.position.distanceTo(obj.anchorVec);
+        const orbWorldScale = VP ? VP.getOrbWorldScale(camDist, 4.2, 0.25, 1.1) : 1.0;
+        obj.orbGroup.scale.setScalar(orbWorldScale);
+        obj.ringMesh.scale.setScalar((isAct ? 1.35 : 1.0) + Math.sin(simTime * 3.2 + idx) * 0.12);
+        if (showLabels) {
+          tempVec.copy(obj.anchorVec).project(camera);
+          if (tempVec.z > 1) {
+            obj.badge.style.visibility = 'hidden';
+            obj.badge.style.pointerEvents = 'none';
+          } else {
+            const sx = tempVec.x * widthHalf + widthHalf;
+            const sy = -(tempVec.y * heightHalf) + heightHalf - 22;
+            const bm = VP ? VP.getBadgeMetrics(camDist, 4.2, isAct) : { scale: 1, opacity: 1 };
+            obj.badge.style.left = `${sx}px`;
+            obj.badge.style.top = `${sy}px`;
+            obj.badge.style.transform = `translate(-50%, -50%) scale(${bm.scale.toFixed(3)})`;
+            obj.badge.style.visibility = 'visible';
+            obj.badge.style.pointerEvents = 'auto';
+          }
+        }
+      });
+
+      if (activeStepId) drawMicroDiagram(activeStepId, simTime);
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
